@@ -1,1922 +1,1905 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Dette publique & Développement | Laboratoire économique</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulateur de Décideur Public : Budget-Programme (UEMOA / CEMAC)</title>
+    <!-- Chargement de Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chargement de Google Fonts : Inter et Merriweather pour la touche institutionnelle -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Merriweather:wght@700;900&display=swap" rel="stylesheet">
+    <!-- Chargement de FontAwesome pour les icônes institutionnelles et sectorielles -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        serif: ['Merriweather', 'serif'],
+                    },
+                    colors: {
+                        navy: {
+                            900: '#0f2942',
+                            800: '#163a5f',
+                            700: '#1e4d7b',
+                            100: '#e6eff8'
+                        },
+                        chap1: '#2563eb', // Bleu
+                        chap2: '#0d9488', // Vert sarcelle / émeraude
+                        chap3: '#d97706', // Orange / ambre
+                        chap4: '#7c3aed', // Violet
+                    }
+                }
+            }
+        }
+    </script>
 
-<style>
-:root {
-  --bg:#f4f6fa;
-  --surface:#ffffff;
-  --text:#17243a;
-  --muted:#68758a;
-  --blue:#2457a7;
-  --blue-light:#e9f0ff;
-  --green:#16845b;
-  --red:#c43d4b;
-  --orange:#d58b24;
-  --border:#dfe5ee;
-  --shadow:0 5px 20px rgba(20,40,80,.06);
-}
+    <style>
+        /* Styles personnalisés pour les infobulles pédagogiques et animations */
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+        }
+        
+        .glossary-term {
+            border-bottom: 2px dotted #d97706;
+            cursor: help;
+            font-weight: 600;
+            color: #0f2942;
+            position: relative;
+            display: inline-block;
+            transition: color 0.2s;
+        }
+        .glossary-term:hover {
+            color: #d97706;
+        }
 
-* {box-sizing:border-box}
+        /* Animation de transition entre les étapes */
+        .step-panel {
+            animation: fadeIn 0.35s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
 
-body {
-  margin:0;
-  font-family:Arial, sans-serif;
-  background:var(--bg);
-  color:var(--text);
-  line-height:1.65;
-}
+        /* Personnalisation des curseurs (range inputs) */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 20px;
+            width: 20px;
+            border-radius: 50%;
+            background: #0f2942;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+            cursor: pointer;
+            margin-top: -7px;
+            transition: transform 0.15s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+            background: #d97706;
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #cbd5e1;
+            border-radius: 4px;
+        }
 
-header {
-  background:linear-gradient(120deg,#102b50,#2457a7);
-  color:white;
-  padding:45px 7%;
-}
-
-header h1 {
-  font-size:clamp(25px,4vw,42px);
-  margin:0;
-}
-
-header p {
-  max-width:850px;
-  color:#dce8ff;
-}
-
-nav {
-  background:#fff;
-  padding:12px 5%;
-  display:flex;
-  flex-wrap:wrap;
-  gap:9px;
-  border-bottom:1px solid var(--border);
-  position:sticky;
-  top:0;
-  z-index:10;
-}
-
-nav a {
-  text-decoration:none;
-  color:var(--blue);
-  padding:7px 11px;
-  font-size:13px;
-  border-radius:6px;
-}
-
-nav a:hover {background:var(--blue-light)}
-
-main {
-  max-width:1250px;
-  margin:auto;
-  padding:25px 18px 60px;
-}
-
-section {
-  margin:35px 0;
-  scroll-margin-top:85px;
-}
-
-h2 {
-  font-size:25px;
-  border-bottom:2px solid var(--border);
-  padding-bottom:10px;
-}
-
-h3 {font-size:18px}
-
-.card {
-  background:var(--surface);
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:20px;
-  box-shadow:var(--shadow);
-  margin:15px 0;
-}
-
-.grid {
-  display:grid;
-  grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
-  gap:15px;
-}
-
-.metric {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:10px;
-  padding:17px;
-  margin:6px 0;
-}
-
-.metric small {color:var(--muted)}
-
-.metric strong {
-  display:block;
-  font-size:27px;
-  margin-top:7px;
-  color:var(--blue);
-}
-
-.formula {
-  background:#edf3ff;
-  border-left:4px solid var(--blue);
-  padding:15px;
-  margin:15px 0;
-  overflow-x:auto;
-  font-family:Georgia,serif;
-  font-size:18px;
-}
-
-.control {
-  margin:17px 0;
-}
-
-.control label {
-  display:flex;
-  justify-content:space-between;
-  gap:12px;
-  font-weight:bold;
-  font-size:14px;
-}
-
-.control input[type=range] {
-  width:100%;
-  margin-top:10px;
-  accent-color:var(--blue);
-}
-
-.control input[type=number],
-select {
-  width:100%;
-  padding:9px;
-  border:1px solid var(--border);
-  border-radius:6px;
-  margin-top:6px;
-}
-
-button {
-  background:var(--blue);
-  color:white;
-  border:0;
-  border-radius:7px;
-  padding:11px 17px;
-  cursor:pointer;
-  margin:5px;
-}
-
-button:hover {opacity:.85}
-
-button.secondary {
-  background:#e9eef7;
-  color:#203650;
-}
-
-.chart-container {
-  position:relative;
-  height:350px;
-  margin:20px 0;
-}
-
-.chart-container canvas {
-  display:block;
-  width:100%;
-  height:100%;
-}
-
-table {
-  width:100%;
-  border-collapse:collapse;
-  font-size:13px;
-  min-width:650px;
-}
-
-th,td {
-  border-bottom:1px solid var(--border);
-  padding:10px;
-  text-align:right;
-}
-
-th:first-child,td:first-child {text-align:left}
-
-th {background:#edf3ff}
-
-.table-scroll {overflow-x:auto}
-
-.explain {
-  background:#f1f8f5;
-  border-left:4px solid var(--green);
-  padding:14px;
-  margin:14px 0;
-}
-
-.explain p {margin:6px 0}
-
-.warning {
-  background:#fff6e9;
-  border-left:4px solid var(--orange);
-  padding:14px;
-  margin:14px 0;
-}
-
-.danger {
-  background:#fff0f1;
-  border-left:4px solid var(--red);
-  padding:14px;
-  margin:14px 0;
-}
-
-.diagram {
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:4px;
-  margin:20px 0;
-}
-
-.node {
-  padding:14px 16px;
-  border:1px solid #b7c9e7;
-  background:#edf3ff;
-  border-radius:8px;
-  text-align:center;
-  width:min(100%,500px);
-  font-weight:bold;
-  color:#17243a;
-}
-
-.node span {
-  display:inline-block;
-  width:24px;
-  height:24px;
-  line-height:24px;
-  border-radius:50%;
-  background:var(--blue);
-  color:#fff;
-  font-size:13px;
-  margin-right:8px;
-}
-
-.node.last {
-  background:#e3f4ec;
-  border-color:#a8d7c2;
-}
-
-.arrow {
-  font-size:23px;
-  color:var(--blue);
-  line-height:1;
-  user-select:none;
-}
-
-footer {
-  background:#102b50;
-  color:white;
-  padding:30px 7%;
-  margin-top:40px;
-}
-
-footer a {color:#bcd7ff}
-
-.muted {color:var(--muted)}
-.tag {
-  display:inline-block;
-  background:var(--blue-light);
-  color:var(--blue);
-  padding:4px 9px;
-  border-radius:20px;
-  font-size:12px;
-}
-
-@media(max-width:600px) {
-  header {padding:30px 20px}
-  main {padding:12px}
-  .chart-container {height:280px}
-  nav {position:relative}
-}
-</style>
+        /* Styles d'impression pour exporter le bilan */
+        @media print {
+            .no-print { display: none !important; }
+            body { background: white; }
+            .shadow-lg, .shadow-md, .shadow-sm { box-shadow: none !important; border: 1px solid #e2e8f0; }
+        }
+    </style>
 </head>
-
-<body>
-
-<header>
-  <span class="tag">LABORATOIRE D'ÉCONOMIE APPLIQUÉE</span>
-  <h1>Dette publique & Développement</h1>
-  <p>
-    Comprendre les mécanismes d'endettement, simuler les trajectoires
-    budgétaires et analyser la soutenabilité de la dette des économies africaines.
-  </p>
-  <p>Économie publique • Macroéconomie • Fiscalité • Économétrie</p>
-</header>
-
-<nav>
-  <a href="#intro">Introduction</a>
-  <a href="#theorie">Théorie</a>
-  <a href="#simulateur">Simulateur</a>
-  <a href="#scenarios">Scénarios</a>
-  <a href="#fiscalite">Fiscalité</a>
-  <a href="#inflation">Inflation</a>
-  <a href="#efficacite">Efficacité</a>
-  <a href="#analyse">Analyse</a>
-  <a href="#sources">Sources</a>
-</nav>
-
-<main>
-
-<!-- INTRODUCTION -->
-
-<section id="intro">
-<h2>1. Comprendre l'économie de la dette</h2>
-
-<div class="card">
-<p>
-La dette publique représente l'ensemble des engagements financiers
-d'un État à une date donnée, selon le périmètre statistique retenu.
-Elle permet de financer des investissements et des dépenses publiques,
-mais elle crée également des obligations futures.
-</p>
-
-<p>
-L'analyse économique ne consiste donc pas seulement à mesurer
-le montant de la dette. Elle consiste à comprendre sa dynamique,
-son coût, sa structure et sa capacité de remboursement.
-</p>
-
-<div class="formula">
-Dette / PIB = (Dette publique / PIB nominal) × 100
-</div>
-</div>
-
-<div class="grid">
-<div class="metric">
-<small>Stock de dette initial</small>
-<strong id="initialDebt">65 %</strong>
-</div>
-<div class="metric">
-<small>Déficit primaire initial</small>
-<strong id="initialDeficit">1,5 %</strong>
-</div>
-<div class="metric">
-<small>Taux d'intérêt</small>
-<strong id="initialInterest">8 %</strong>
-</div>
-<div class="metric">
-<small>Croissance nominale</small>
-<strong id="initialGrowth">7 %</strong>
-</div>
-</div>
-
-<div class="warning">
-<strong>Attention :</strong> les valeurs initiales sont fictives et servent
-uniquement à comprendre les mécanismes économiques. Elles ne constituent
-pas des données officielles d'un pays africain.
-</div>
-</section>
-
-<!-- THEORIE -->
-
-<section id="theorie">
-<h2>2. Fondements théoriques et équations</h2>
-
-<div class="card">
-<h3>2.1. La contrainte budgétaire de l'État</h3>
-
-<p>
-Le déficit public correspond à un excès de dépenses sur les recettes.
-Il doit être financé par l'endettement, l'utilisation de réserves
-ou d'autres opérations de financement.
-</p>
-
-<div class="formula">
-Déficit global = Déficit primaire + Charges d'intérêts
-</div>
-
-<div class="formula">
-Solde primaire = Recettes publiques − Dépenses hors intérêts
-</div>
-
-<p>
-Un solde primaire positif désigne un excédent primaire.
-Un solde primaire négatif désigne un déficit primaire.
-</p>
-</div>
-
-<div class="card">
-<h3>2.2. Équation fondamentale de la dynamique de la dette</h3>
-
-<div class="formula">
-d(t) = [(1 + i) / (1 + g)] × d(t−1) + p + s
-</div>
-
-<p>Avec :</p>
-<ul>
-<li>d(t) : dette publique rapportée au PIB.</li>
-<li>i : taux d'intérêt nominal effectif moyen.</li>
-<li>g : taux de croissance nominal du PIB.</li>
-<li>p : déficit primaire rapporté au PIB courant.</li>
-<li>s : ajustements stock-flux rapportés au PIB courant.</li>
-</ul>
-
-<p>
-Cette formule représente une approximation de la dynamique
-de la dette dans un modèle simplifié.
-</p>
-
-<div class="formula">
-Effet boule de neige = [(i − g) / (1 + g)] × d(t−1)
-</div>
-
-<p>
-Lorsque i est supérieur à g, le différentiel taux d'intérêt-croissance
-exerce une pression à la hausse sur le ratio dette/PIB.
-</p>
-</div>
-
-<div class="card">
-<h3>2.3. Le solde primaire stabilisant</h3>
-
-<div class="formula">
-p* = − [(i − g) / (1 + g)] × d(t−1) − s
-</div>
-
-<p>
-Cette formule donne le déficit primaire stabilisant, avec notre
-convention de signe (déficit positif, excédent négatif).
-</p>
-
-<p>
-Si le déficit primaire réel est supérieur à ce niveau,
-le ratio de dette augmente, toutes choses égales par ailleurs.
-</p>
-</div>
-
-<div class="card">
-<h3>2.4. La dette en valeur nominale</h3>
-
-<div class="formula">
-D(t) = (1 + i) × D(t−1) + DP(t) + AF(t)
-</div>
-
-<p>
-D : dette nominale ; DP : déficit primaire nominal ;
-AF : ajustements stock-flux.
-</p>
-</div>
-</section>
-
-<!-- SIMULATEUR -->
-
-<section id="simulateur">
-<h2>3. Simulateur interactif de dette publique</h2>
-
-<p class="muted">
-Modifie les paramètres pour observer immédiatement leurs effets
-sur les trajectoires d'endettement.
-</p>
-
-<div class="card">
-<h3>3.1. Paramètres macroéconomiques</h3>
-
-<div class="grid">
-<div>
-<div class="control">
-<label for="debt">Dette initiale (% PIB)</label>
-<input id="debt" type="range" min="10" max="180" step="1" value="65">
-<input id="debtN" type="number" min="10" max="180" value="65">
-</div>
-
-<div class="control">
-<label for="interest">Taux d'intérêt nominal (%)</label>
-<input id="interest" type="range" min="0" max="25" step="0.1" value="8">
-<input id="interestN" type="number" min="0" max="25" step="0.1" value="8">
-</div>
-
-<div class="control">
-<label for="growth">Croissance nominale (%)</label>
-<input id="growth" type="range" min="-10" max="25" step="0.1" value="7">
-<input id="growthN" type="number" min="-10" max="25" step="0.1" value="7">
-</div>
-
-<div class="control">
-<label for="deficit">Déficit primaire (% PIB)</label>
-<input id="deficit" type="range" min="-10" max="15" step="0.1" value="1.5">
-<input id="deficitN" type="number" min="-10" max="15" step="0.1" value="1.5">
-</div>
-</div>
-
-<div>
-<div class="control">
-<label for="sfa">Ajustements stock-flux (% PIB)</label>
-<input id="sfa" type="range" min="-5" max="10" step="0.1" value="0">
-<input id="sfaN" type="number" min="-5" max="10" step="0.1" value="0">
-</div>
-
-<div class="control">
-<label for="revenue">Recettes publiques (% PIB)</label>
-<input id="revenue" type="range" min="5" max="45" step="0.5" value="18">
-<input id="revenueN" type="number" min="5" max="45" step="0.5" value="18">
-</div>
-
-<div class="control">
-<label for="amortization">Principal arrivant à échéance (% stock/an)</label>
-<input id="amortization" type="range" min="0" max="30" step="0.5" value="5">
-<input id="amortizationN" type="number" min="0" max="30" step="0.5" value="5">
-</div>
-
-<div class="control">
-<label for="horizon">Horizon de projection</label>
-<select id="horizon">
-<option value="5">5 ans</option>
-<option value="10">10 ans</option>
-<option value="15" selected>15 ans</option>
-<option value="30">30 ans</option>
-</select>
-</div>
-</div>
-</div>
-
-<div class="control">
-<label for="fxShare">Part de la dette en devises (%)</label>
-<input id="fxShare" type="range" min="0" max="100" step="1" value="40">
-<input id="fxShareN" type="number" min="0" max="100" value="40">
-</div>
-
-<div class="control">
-<label for="depreciation">Dépréciation annuelle de la monnaie (%)</label>
-<input id="depreciation" type="range" min="0" max="30" step="0.5" value="0">
-<input id="depreciationN" type="number" min="0" max="30" step="0.5" value="0">
-</div>
-
-<div class="warning">
-Le risque de change est ici représenté par une réévaluation simplifiée
-du stock de dette en devises. Le modèle suppose une part en devises
-constante et applique une dépréciation annuelle uniforme.
-</div>
-
-<div class="grid">
-<div class="metric">
-<small>Dette après projection</small>
-<strong id="resultDebt">--</strong>
-</div>
-<div class="metric">
-<small>Variation du ratio</small>
-<strong id="variation">--</strong>
-</div>
-<div class="metric">
-<small>Effet boule de neige annuel initial</small>
-<strong id="snowball">--</strong>
-</div>
-<div class="metric">
-<small>Déficit primaire stabilisant initial</small>
-<strong id="stabilizing">--</strong>
-</div>
-<div class="metric">
-<small>Intérêts / recettes initiales</small>
-<strong id="interestBurden">--</strong>
-</div>
-<div class="metric">
-<small>Service de dette / recettes initiales</small>
-<strong id="serviceBurden">--</strong>
-</div>
-</div>
-</div>
-
-<div class="card">
-<h3>3.2. Trajectoire de la dette</h3>
-<div class="chart-container">
-<canvas id="debtChart"></canvas>
-</div>
-</div>
-
-<div class="card">
-<h3>3.3. Évolution du stock nominal de dette</h3>
-<div class="chart-container">
-<canvas id="nominalChart"></canvas>
-</div>
-</div>
-
-<div class="card">
-<h3>3.4. Décomposition de la variation du ratio</h3>
-<div class="chart-container">
-<canvas id="componentsChart"></canvas>
-</div>
-</div>
-
-<div class="card">
-<h3>3.5. Tableau de projection annuelle</h3>
-<div class="table-scroll">
-<table>
-<thead>
-<tr>
-<th>Année</th>
-<th>PIB</th>
-<th>Dette</th>
-<th>Dette/PIB</th>
-<th>Intérêts</th>
-<th>Déficit primaire</th>
-<th>Service/recettes</th>
-</tr>
-</thead>
-<tbody id="projectionTable"></tbody>
-</table>
-</div>
-</div>
-
-<div class="card">
-<h3>3.6. Interprétation automatique</h3>
-<div id="interpretation" class="explain">
-Les interprétations apparaîtront après le calcul.
-</div>
-</div>
-
-<button onclick="resetSimulation()" class="secondary">
-Réinitialiser les paramètres
-</button>
-<button onclick="downloadCSV()">
-Exporter les projections CSV
-</button>
-</section>
-
-<!-- SCENARIOS -->
-
-<section id="scenarios">
-<h2>4. Comparaison de scénarios économiques</h2>
-
-<p>
-Nous allons comparer trois situations : scénario de référence,
-scénario favorable et scénario de stress.
-</p>
-
-<div class="card">
-<h3>4.1. Hypothèses des scénarios</h3>
-<div class="table-scroll">
-<table>
-<thead>
-<tr><th>Paramètre</th><th>Référence</th><th>Favorable</th><th>Stress</th></tr>
-</thead>
-<tbody>
-<tr><td>Intérêt</td><td>Valeur choisie</td><td>−1,5 point</td><td>+2 points</td></tr>
-<tr><td>Croissance nominale</td><td>Valeur choisie</td><td>+1 point</td><td>−2 points</td></tr>
-<tr><td>Déficit primaire</td><td>Valeur choisie</td><td>−0,5 point</td><td>+1 point</td></tr>
-</tbody>
-</table>
-</div>
-<p class="muted">Les hypothèses favorables et défavorables sont des chocs pédagogiques, pas des prévisions.</p>
-</div>
-
-<div class="card">
-<h3>4.2. Comparaison des trajectoires</h3>
-<div class="chart-container">
-<canvas id="scenarioChart"></canvas>
-</div>
-<div id="scenarioText" class="explain"></div>
-</div>
-</section>
-
-<!-- FISCALITE -->
-
-<section id="fiscalite">
-<h2>5. Fiscalité et capacité de remboursement</h2>
-
-<div class="card">
-<h3>5.1. Les recettes fiscales et le déficit primaire</h3>
-
-<p>
-Le déficit primaire représente l'écart entre les dépenses hors intérêts
-et les recettes publiques.
-</p>
-
-<div class="formula">
-DP = Dépenses primaires − Recettes publiques
-</div>
-
-<p>
-Lorsque le déficit primaire augmente, les besoins de financement
-de l'État augmentent également.
-</p>
-
-<div class="formula">
-Pression fiscale = Recettes fiscales / PIB × 100
-</div>
-</div>
-
-<div class="card">
-<h3>5.2. Simulateur de recettes fiscales</h3>
-
-<div class="control">
-<label for="taxBase">PIB nominal (milliards FCFA)</label>
-<input id="taxBase" type="number" min="1" value="10000">
-</div>
-
-<div class="control">
-<label for="taxRate">Taux de recettes fiscales (% PIB)</label>
-<input id="taxRate" type="range" min="5" max="35" value="15">
-<input id="taxRateN" type="number" min="5" max="35" value="15">
-</div>
-
-<div class="control">
-<label for="taxImprovement">Hausse du taux de recettes (% PIB)</label>
-<input id="taxImprovement" type="range" min="0" max="10" step="0.5" value="2">
-<input id="taxImprovementN" type="number" min="0" max="10" step="0.5" value="2">
-</div>
-
-<div class="grid">
-<div class="metric">
-<small>Recettes initiales</small>
-<strong id="taxInitial">--</strong>
-</div>
-<div class="metric">
-<small>Recettes après réforme</small>
-<strong id="taxFinal">--</strong>
-</div>
-<div class="metric">
-<small>Recettes supplémentaires</small>
-<strong id="taxGain">--</strong>
-</div>
-</div>
-
-<div id="taxInterpretation" class="explain"></div>
-</div>
-
-<div class="card">
-<h3>5.3. Incidence économique de l'impôt</h3>
-<p>
-L'incidence légale ne correspond pas nécessairement à l'incidence économique.
-La répartition de la charge fiscale dépend notamment des élasticités
-de l'offre et de la demande.
-</p>
-
-<div class="formula">
-Part de la taxe supportée par le consommateur
-= εs / (εs + |εd|)
-</div>
-
-<div class="control">
-<label for="elasticSupply">Élasticité de l'offre (valeur absolue)</label>
-<input id="elasticSupply" type="number" min="0.1" step="0.1" value="1">
-</div>
-
-<div class="control">
-<label for="elasticDemand">Élasticité de la demande (valeur absolue)</label>
-<input id="elasticDemand" type="number" min="0.1" step="0.1" value="0.5">
-</div>
-
-<div class="metric">
-<small>Part supportée par les consommateurs</small>
-<strong id="consumerShare">--</strong>
-</div>
-<div class="metric">
-<small>Part supportée par les producteurs</small>
-<strong id="producerShare">--</strong>
-</div>
-<p class="muted">
-Modèle concurrentiel simplifié, avec taxe unitaire et sans autres distorsions.
-</p>
-</div>
-</section>
-
-<!-- INFLATION -->
-
-<section id="inflation">
-<h2>6. Inflation, change et effet Olivera-Tanzi</h2>
-
-<div class="card">
-<h3>6.1. L'effet Olivera-Tanzi</h3>
-
-<p>
-Lorsque le recouvrement des impôts intervient avec retard,
-l'inflation peut réduire la valeur réelle des recettes publiques.
-</p>
-
-<div class="formula">
-Valeur réelle = Recette nominale / (1 + inflation)^délai
-</div>
-
-<div class="control">
-<label for="taxAmount">Recette fiscale nominale (FCFA)</label>
-<input id="taxAmount" type="number" value="100000">
-</div>
-
-<div class="control">
-<label for="inflation">Inflation annuelle (%)</label>
-<input id="inflation" type="range" min="0" max="100" value="10">
-<input id="inflationN" type="number" min="0" max="100" value="10">
-</div>
-
-<div class="control">
-<label for="delay">Délai de recouvrement (années)</label>
-<input id="delay" type="range" min="0" max="3" step="0.5" value="0.5">
-<input id="delayN" type="number" min="0" max="3" step="0.5" value="0.5">
-</div>
-
-<div class="grid">
-<div class="metric">
-<small>Valeur réelle de la recette</small>
-<strong id="realTax">--</strong>
-</div>
-<div class="metric">
-<small>Perte de valeur réelle</small>
-<strong id="taxLoss">--</strong>
-</div>
-</div>
-
-<div id="inflationInterpretation" class="explain"></div>
-</div>
-
-<div class="card">
-<h3>6.2. Risque de change</h3>
-<p>
-Une dépréciation de la monnaie augmente, en monnaie nationale,
-la valeur des engagements libellés en devises.
-</p>
-<div class="formula">
-Dette extérieure en monnaie nationale
-= Dette en devises × Taux de change
-</div>
-</div>
-</section>
-
-<!-- EFFICACITE -->
-
-<section id="efficacite">
-<h2>7. Efficacité des dépenses publiques</h2>
-
-<div class="card">
-<h3>7.1. Le principe de la frontière stochastique</h3>
-
-<div class="formula">
-Yᵢ = f(Xᵢ ; β) × exp(vᵢ − uᵢ)
-</div>
-
-<ul>
-<li>Yᵢ : production ou résultat observé.</li>
-<li>Xᵢ : ressources utilisées.</li>
-<li>β : paramètres de la fonction de production.</li>
-<li>vᵢ : bruit statistique.</li>
-<li>uᵢ : inefficacité technique.</li>
-</ul>
-
-<div class="formula">
-TEᵢ = exp(−uᵢ)
-</div>
-
-<p>
-Le score d'efficacité est compris entre 0 et 1 dans cette formulation.
-Il mesure la proximité de l'unité avec la frontière estimée.
-</p>
-
-<div class="control">
-<label for="efficiency">Score d'efficacité technique</label>
-<input id="efficiency" type="range" min="0.1" max="1" step="0.01" value="0.73">
-<input id="efficiencyN" type="number" min="0.1" max="1" step="0.01" value="0.73">
-</div>
-
-<div class="metric">
-<small>Score sélectionné</small>
-<strong id="efficiencyValue">73 %</strong>
-</div>
-
-<div id="efficiencyInterpretation" class="explain"></div>
-
-<div class="warning">
-Un score de 0,73 ne signifie pas que 27 % du budget est gaspillé.
-Il s'agit d'un indicateur relatif à une frontière de production
-estimée et à un modèle statistique donné.
-</div>
-</div>
-
-<div class="card">
-<h3>7.2. Pourquoi l'efficacité influence-t-elle la dette ?</h3>
-
-<div class="diagram">
-<div class="node"><span>1</span>Emprunt public</div>
-<div class="arrow">↓</div>
-<div class="node"><span>2</span>Investissement public</div>
-<div class="arrow">↓</div>
-<div class="node"><span>3</span>Infrastructure et services publics</div>
-<div class="arrow">↓</div>
-<div class="node"><span>4</span>Productivité et activité économique</div>
-<div class="arrow">↓</div>
-<div class="node"><span>5</span>Élargissement potentiel des recettes fiscales</div>
-<div class="arrow">↓</div>
-<div class="node last"><span>6</span>Capacité de remboursement</div>
-</div>
-
-<p>
-Ce mécanisme n'est pas automatique. Les retombées dépendent
-de la qualité des projets, de leur exécution, de leur entretien
-et de l'environnement économique.
-</p>
-</div>
-</section>
-
-<!-- ANALYSE -->
-
-<section id="analyse">
-<h2>8. Interprétations et questions de recherche</h2>
-
-<div class="card">
-<h3>8.1. Les principaux mécanismes économiques</h3>
-
-<ol>
-<li>Un taux d'intérêt supérieur à la croissance exerce une pression sur le ratio de dette.</li>
-<li>Un excédent primaire contribue à limiter l'augmentation de la dette.</li>
-<li>Une baisse des recettes fiscales peut accroître le besoin de financement.</li>
-<li>Une dépréciation augmente la valeur locale de la dette en devises.</li>
-<li>Une dette à échéance courte accroît le risque de refinancement.</li>
-<li>Une mauvaise sélection des investissements peut réduire les retombées économiques des emprunts.</li>
-</ol>
-</div>
-
-<div class="card">
-<h3>8.2. Questions pour un débat universitaire</h3>
-<ul>
-<li>La dette africaine est-elle davantage un problème de volume ou de coût du financement ?</li>
-<li>Les programmes de consolidation budgétaire peuvent-ils freiner la croissance ?</li>
-<li>Comment concilier justice fiscale et augmentation des recettes publiques ?</li>
-<li>La dette intérieure peut-elle réduire la dépendance extérieure ?</li>
-<li>La mutualisation des dettes dans une union régionale est-elle économiquement souhaitable ?</li>
-<li>Comment mesurer la contribution réelle des investissements financés par emprunt ?</li>
-</ul>
-</div>
-</section>
-
-<!-- SOURCES -->
-
-<section id="sources">
-<h2>9. Sources et références bibliographiques</h2>
-
-<div class="card">
-<h3>Institutions internationales</h3>
-<ul>
-<li>
-<a href="https://www.imf.org/" target="_blank" rel="noopener">
-Fonds monétaire international (FMI)
-</a> — dette publique, finances publiques et analyses de soutenabilité.
-</li>
-<li>
-<a href="https://www.worldbank.org/" target="_blank" rel="noopener">
-Banque mondiale
-</a> — dette internationale et indicateurs de développement.
-</li>
-<li>
-<a href="https://www.bceao.int/" target="_blank" rel="noopener">
-BCEAO
-</a> — statistiques monétaires et marché régional des titres publics.
-</li>
-<li>
-<a href="https://www.tresor.economie.gouv.fr/" target="_blank" rel="noopener">
-Direction générale du Trésor
-</a> — documentation sur les finances publiques et la dette.
-</li>
-<li>
-<a href="https://unctad.org/" target="_blank" rel="noopener">
-CNUCED
-</a> — dette, développement et financement international.
-</li>
-<li>
-<a href="https://www.uneca.org/" target="_blank" rel="noopener">
-Commission économique des Nations unies pour l'Afrique
-</a> — rapports économiques africains.
-</li>
-</ul>
-</div>
-
-<div class="card">
-<h3>Travaux académiques</h3>
-<ul>
-<li>
-Battese, G. E. et Coelli, T. J. (1992).
-Frontier production functions, technical efficiency and panel data.
-</li>
-<li>
-Olivera, J. H. G. (1967).
-Money, prices and fiscal lags: a note on the dynamics of inflation.
-</li>
-<li>
-Tanzi, V. (1977).
-Inflation, lags in collection, and the real value of tax revenue.
-</li>
-</ul>
-</div>
-
-<div class="warning">
-Les liens institutionnels ci-dessus sont des portails de consultation.
-Les résultats du simulateur ne sont pas des statistiques extraites
-automatiquement de ces organismes. Pour une étude empirique,
-il faudra importer les séries officielles et préciser leur définition,
-leur période et leur périmètre.
-</div>
-</section>
-
-</main>
-
-<footer>
-<h3>Dette publique & Développement</h3>
-<p>Un laboratoire pédagogique d'économie publique et de macroéconomie appliquée.</p>
-<p>Projet d'apprentissage universitaire — Version 1.1</p>
-<p>Les simulations sont illustratives et ne constituent pas des prévisions économiques.</p>
-</footer>
-
-<script>
-
-// ==========================================
-// 1. OUTILS ET PARAMETRES
-// ==========================================
-
-const ids = [
-  "debt","interest","growth","deficit","sfa",
-  "revenue","amortization","fxShare","depreciation"
-];
-
-function value(id) {
-  return Number(document.getElementById(id).value);
-}
-
-function percent(x) {
-  return (x * 100).toFixed(2) + " %";
-}
-
-function money(x) {
-  return x.toLocaleString("fr-FR", {
-    maximumFractionDigits:2
-  });
-}
-
-// Lie un curseur et son champ numérique ; "callback" est appelé à chaque changement.
-function bindPair(id, callback) {
-
-  const range = document.getElementById(id);
-  const number = document.getElementById(id+"N");
-
-  range.addEventListener("input", () => {
-    number.value = range.value;
-    callback();
-  });
-
-  number.addEventListener("input", () => {
-    const n = Number(number.value);
-    if (number.value !== "" &&
-        n >= Number(range.min) &&
-        n <= Number(range.max)) {
-      range.value = n;
-      callback();
-    }
-  });
-}
-
-function bindControls() {
-  ids.forEach(id => bindPair(id, update));
-  document.getElementById("horizon")
-    .addEventListener("change", update);
-}
-
-function parameters() {
-  return {
-    debt:value("debt")/100,
-    interest:value("interest")/100,
-    growth:value("growth")/100,
-    deficit:value("deficit")/100,
-    sfa:value("sfa")/100,
-    revenue:value("revenue")/100,
-    amortization:value("amortization")/100,
-    fxShare:value("fxShare")/100,
-    depreciation:value("depreciation")/100,
-    horizon:value("horizon")
-  };
-}
-
-// ==========================================
-// 2. MODELE DE DYNAMIQUE DE LA DETTE
-// ==========================================
-
-function simulate(p) {
-
-  const rows = [];
-
-  let gdp = 1000;
-  let debt = gdp * p.debt;
-
-  rows.push({
-    year:0,
-    gdp:gdp,
-    debt:debt,
-    ratio:debt/gdp,
-    interest:0,
-    primary:0,
-    service:0,
-    serviceRatio:null,
-    snowball:0,
-    primaryEffect:0,
-    sfaEffect:0,
-    fxEffect:0
-  });
-
-  for(let t=1;t<=p.horizon;t++) {
-
-    const previousGDP = gdp;
-    const previousDebt = debt;
-
-    if(p.growth <= -1) {
-      throw new Error("La croissance nominale doit être supérieure à -100 %.");
-    }
-
-    gdp = previousGDP*(1+p.growth);
-
-    const interestCost = previousDebt*p.interest;
-    const primaryDeficit = gdp*p.deficit;
-    const stockFlow = gdp*p.sfa;
-
-    // Réévaluation approximative de la dette en devises.
-    const fxAdjustment = previousDebt*p.fxShare*p.depreciation;
-
-    debt =
-      previousDebt +
-      interestCost +
-      primaryDeficit +
-      stockFlow +
-      fxAdjustment;
-
-    const ratio = debt/gdp;
-
-    // Effet boule de neige : [(i - g)/(1 + g)] × d(t-1)
-    const snowball =
-      (p.interest-p.growth)/(1+p.growth)*(previousDebt/previousGDP);
-
-    const primaryEffect = p.deficit;
-    const sfaEffect = p.sfa;
-    const fxEffect = fxAdjustment/gdp;
-
-    // Amortissement du principal : échéance brute de trésorerie,
-    // et non une augmentation automatique de la dette nette.
-    const principalDue = previousDebt*p.amortization;
-    const grossService = interestCost + principalDue;
-    const revenue = gdp*p.revenue;
-    const serviceRatio = revenue>0 ? grossService/revenue : null;
-
-    rows.push({
-      year:t,
-      gdp,
-      debt,
-      ratio,
-      interest:interestCost,
-      primary:primaryDeficit,
-      service:grossService,
-      serviceRatio,
-      snowball,
-      primaryEffect,
-      sfaEffect,
-      fxEffect
-    });
-  }
-
-  return rows;
-}
-
-// ==========================================
-// 3. MOTEUR DE GRAPHIQUES (canvas, sans dépendance)
-// ==========================================
-
-function niceStep(x) {
-  if (x <= 0) return 1;
-  const exp = Math.pow(10, Math.floor(Math.log10(x)));
-  const f = x / exp;
-  const nf = f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10;
-  return nf * exp;
-}
-
-class MiniChart {
-
-  constructor(canvasId, cfg) {
-    this.canvas = document.getElementById(canvasId);
-    this.ctx = this.canvas.getContext("2d");
-    this.cfg = cfg;
-    this.labels = [];
-    this.datasets = [];
-    this.hover = null;
-    this.area = null;
-
-    this.canvas.addEventListener("mousemove", e => this.onMove(e));
-    this.canvas.addEventListener("mouseleave", () => {
-      this.hover = null;
-      this.draw();
-    });
-    this.canvas.addEventListener("touchmove", e => {
-      if (e.touches.length) this.onMove(e.touches[0]);
-    }, {passive:true});
-
-    window.addEventListener("resize", () => this.draw());
-  }
-
-  setData(labels, datasets) {
-    this.labels = labels;
-    this.datasets = datasets;
-    this.draw();
-  }
-
-  fmt(v) {
-    const d = this.cfg.decimals !== undefined ? this.cfg.decimals : 2;
-    if (this.cfg.unit === "%") return v.toFixed(2) + " %";
-    return v.toLocaleString("fr-FR", {maximumFractionDigits:d});
-  }
-
-  onMove(e) {
-    if (!this.area || !this.labels.length) return;
-    const rect = this.canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left;
-    const a = this.area;
-    const n = this.labels.length;
-    let idx;
-    if (this.cfg.type === "bar") {
-      idx = Math.floor((x - a.l) / a.w * n);
-    } else {
-      idx = Math.round((x - a.l) / a.w * (n - 1));
-    }
-    idx = Math.max(0, Math.min(n - 1, idx));
-    if (x < a.l - 5 || x > a.l + a.w + 5) idx = null;
-    if (idx !== this.hover) {
-      this.hover = idx;
-      this.draw();
-    }
-  }
-
-  draw() {
-    const c = this.canvas;
-    const dpr = window.devicePixelRatio || 1;
-    const W = c.clientWidth;
-    const H = c.clientHeight;
-    if (!W || !H) return;
-
-    c.width = Math.round(W * dpr);
-    c.height = Math.round(H * dpr);
-
-    const ctx = this.ctx;
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    ctx.clearRect(0, 0, W, H);
-    ctx.font = "12px Arial, sans-serif";
-
-    const n = this.labels.length;
-    if (!n || !this.datasets.length) return;
-
-    const isBar = this.cfg.type === "bar";
-
-    // Marges
-    const L = 62, R = 16, T = 34, B = 62;
-    const w = W - L - R;
-    const h = H - T - B;
-    this.area = {l:L, t:T, w, h};
-
-    // Échelle Y
-    let min = Infinity, max = -Infinity;
-    this.datasets.forEach(ds => ds.data.forEach(v => {
-      if (isFinite(v)) {
-        if (v < min) min = v;
-        if (v > max) max = v;
-      }
-    }));
-    if (!isFinite(min)) { min = 0; max = 1; }
-    if (isBar) { min = Math.min(min, 0); max = Math.max(max, 0); }
-    if (max === min) { max = min + 1; }
-    const step = niceStep((max - min) / 5);
-    const yMin = Math.floor(min / step) * step;
-    const yMax = Math.ceil(max / step) * step;
-
-    const yPos = v => T + h - (v - yMin) / (yMax - yMin) * h;
-    const xPos = i => isBar
-      ? L + (i + 0.5) / n * w
-      : L + (n === 1 ? w / 2 : i / (n - 1) * w);
-
-    // Titre
-    ctx.fillStyle = "#17243a";
-    ctx.font = "bold 14px Arial, sans-serif";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(this.cfg.title, W / 2, 16);
-
-    // Grille + étiquettes Y
-    ctx.font = "12px Arial, sans-serif";
-    ctx.textAlign = "right";
-    ctx.textBaseline = "middle";
-    for (let v = yMin; v <= yMax + step / 2; v += step) {
-      const y = yPos(v);
-      ctx.strokeStyle = Math.abs(v) < step / 1000 ? "#9aa7ba" : "#e3e8f0";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(L, y);
-      ctx.lineTo(L + w, y);
-      ctx.stroke();
-      ctx.fillStyle = "#68758a";
-      const txt = this.cfg.unit === "%"
-        ? (Math.round(v * 100) / 100) + " %"
-        : v.toLocaleString("fr-FR", {maximumFractionDigits:0});
-      ctx.fillText(txt, L - 8, y);
-    }
-
-    // Étiquettes X
-    ctx.textAlign = "center";
-    ctx.textBaseline = "top";
-    ctx.fillStyle = "#68758a";
-    const every = Math.max(1, Math.ceil(n / 12));
-    for (let i = 0; i < n; i += every) {
-      ctx.fillText(String(this.labels[i]), xPos(i), T + h + 8);
-    }
-    if (this.cfg.xTitle) {
-      ctx.fillText(this.cfg.xTitle, L + w / 2, T + h + 26);
-    }
-
-    // Séries
-    if (isBar) {
-      const groupW = w / n * 0.78;
-      const barW = groupW / this.datasets.length;
-      const zero = yPos(0);
-      this.datasets.forEach((ds, k) => {
-        ctx.fillStyle = ds.color;
-        ds.data.forEach((v, i) => {
-          const x = xPos(i) - groupW / 2 + k * barW;
-          const y = yPos(v);
-          ctx.fillRect(x, Math.min(y, zero), Math.max(barW - 1, 1), Math.abs(zero - y));
-        });
-      });
-    } else {
-      this.datasets.forEach((ds, k) => {
-        // Remplissage
-        if (ds.fill) {
-          ctx.beginPath();
-          ds.data.forEach((v, i) => {
-            const x = xPos(i), y = yPos(v);
-            if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-          });
-          ctx.lineTo(xPos(n - 1), T + h);
-          ctx.lineTo(xPos(0), T + h);
-          ctx.closePath();
-          ctx.fillStyle = ds.fillColor || "rgba(36,87,167,.1)";
-          ctx.fill();
+<body class="min-h-screen flex flex-col antialiased">
+
+    <!-- EN-TÊTE INSTITUTIONNEL -->
+    <header class="bg-navy-900 text-white border-b-4 border-amber-500 shadow-md no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col md:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-xl bg-amber-500/20 border border-amber-400/50 flex items-center justify-center text-amber-400 text-2xl">
+                    <i class="fa-solid fa-landmark"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-amber-400">
+                        <span>Ministère de l'Économie et des Finances</span>
+                        <span>•</span>
+                        <span>Espace UEMOA / CEMAC</span>
+                    </div>
+                    <h1 class="font-serif text-lg sm:text-xl md:text-2xl font-bold tracking-tight">
+                        Simulateur de Décideur Public : Budget-Programme
+                    </h1>
+                </div>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <button onclick="openGlossaryModal()" class="px-3 py-2 rounded-lg bg-navy-800 hover:bg-navy-700 border border-slate-600 text-sm font-medium flex items-center gap-2 transition">
+                    <i class="fa-solid fa-book-open text-amber-400"></i>
+                    <span>Lexique du Cours</span>
+                </button>
+                <button onclick="resetSimulation()" class="px-3 py-2 rounded-lg bg-slate-800 hover:bg-red-900/60 border border-slate-600 text-sm font-medium flex items-center gap-2 transition" title="Réinitialiser la simulation">
+                    <i class="fa-solid fa-rotate-right"></i>
+                    <span class="hidden sm:inline">Réinitialiser</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- BARRE DE PROGRESSION DES 4 CHAPITRES -->
+        <div class="bg-navy-800/80 border-t border-slate-700/80">
+            <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3">
+                <div class="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-4" id="stepper-container">
+                    <!-- Généré dynamiquement par JS -->
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- TABLEAU DE BORD PERMANENT (STICKY MACRO DASHBOARD) -->
+    <div class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-2 sm:gap-3 items-center text-xs sm:text-sm">
+                <!-- Profil / Pays -->
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <div class="text-[11px] text-slate-500 uppercase font-semibold">Économie</div>
+                    <div class="font-bold text-navy-900 truncate" id="hud-country">Pays Côtier</div>
+                </div>
+                <!-- PIB -->
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <div class="text-[11px] text-slate-500 uppercase font-semibold">PIB Nominal (N)</div>
+                    <div class="font-bold text-slate-800"><span id="hud-gdp">10 000</span> <span class="text-[10px] font-normal text-slate-500">Mds FCFA</span></div>
+                </div>
+                <!-- Recettes -->
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200">
+                    <div class="text-[11px] text-slate-500 uppercase font-semibold">Recettes & Dons</div>
+                    <div class="font-bold text-emerald-700"><span id="hud-rev">1 650</span> <span class="text-[10px] font-normal text-slate-500">Mds</span></div>
+                </div>
+                <!-- Solde Budgétaire (% PIB) -->
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200" id="hud-deficit-card">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] text-slate-500 uppercase font-semibold">Solde / PIB</span>
+                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 font-semibold" title="Critère de convergence UEMOA/CEMAC : >= -3.0%">Cible ≥ -3%</span>
+                    </div>
+                    <div class="font-bold text-base" id="hud-deficit">-2.8%</div>
+                </div>
+                <!-- Ratio Dette / PIB -->
+                <div class="bg-slate-50 p-2 rounded-lg border border-slate-200" id="hud-debt-card">
+                    <div class="flex justify-between items-center">
+                        <span class="text-[11px] text-slate-500 uppercase font-semibold">Dette / PIB</span>
+                        <span class="text-[10px] px-1.5 py-0.2 rounded bg-slate-200 text-slate-700 font-semibold" title="Plafond communautaire : <= 70%">Max 70%</span>
+                    </div>
+                    <div class="font-bold text-base" id="hud-debt">54.0%</div>
+                </div>
+                <!-- Espace Budgétaire -->
+                <div class="bg-amber-50 p-2 rounded-lg border border-amber-200">
+                    <div class="text-[11px] text-amber-800 uppercase font-semibold">Espace Budgétaire</div>
+                    <div class="font-extrabold text-amber-700 text-base"><span id="hud-space">420</span> <span class="text-[10px] font-normal">Mds</span></div>
+                </div>
+                <!-- Performance Sociale & ODD -->
+                <div class="bg-blue-50 p-2 rounded-lg border border-blue-200 col-span-2 sm:col-span-1">
+                    <div class="text-[11px] text-blue-800 uppercase font-semibold">Impact & Social</div>
+                    <div class="flex items-center gap-2">
+                        <div class="w-full bg-blue-200 rounded-full h-2">
+                            <div id="hud-social-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-300" style="width: 55%"></div>
+                        </div>
+                        <span class="font-bold text-blue-900 text-xs" id="hud-social">55/100</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- CONTENEUR PRINCIPAL DE SIMULATION -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+        
+        <!-- ZONE DE NOTIFICATION / MESSAGE SYSTÈME (Remplace alert()) -->
+        <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-md"></div>
+
+        <!-- ===================================================================== -->
+        <!-- CHAPITRE 1 : FONDAMENTAUX & GOUVERNANCE                               -->
+        <!-- ===================================================================== -->
+        <section id="step-1" class="step-panel space-y-6">
+            <!-- Bannière d'introduction Chapitre 1 -->
+            <div class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 shadow-lg relative overflow-hidden">
+                <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center gap-5">
+                    <div class="w-14 h-14 rounded-full bg-chap1 text-white font-serif font-bold text-2xl flex items-center justify-center shrink-0 shadow-md border-2 border-white/20">
+                        1
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-widest text-blue-300">Chapitre 1 • Fondamentaux & Cadre Juridique</div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold">Basculement vers le Budget-Programme</h2>
+                        <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+                            Conformément aux directives harmonisées des finances publiques de l'<strong>UEMOA</strong> (2009) et de la <strong>CEMAC</strong> (2011), votre pays abandonne le budget de moyens pour une gestion axée sur les résultats. Avant de chiffrer le budget, définissez le profil économique de votre État et la chaîne de responsabilité des <span class="glossary-term text-amber-300 border-amber-300" onclick="showTerm('RPROG')">Responsables de Programme (RPROG)</span>.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Choix 1 : Profil macroéconomique du pays -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-navy-900 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-earth-africa text-chap1"></i>
+                    <span>1.1. Sélectionnez le profil structurel de votre pays</span>
+                </h3>
+                <p class="text-sm text-slate-600 mb-4">Ce choix détermine votre PIB initial, votre pression fiscale de départ, votre stock de dette et la sensibilité aux chocs externes.</p>
+                
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="country-profiles-grid">
+                    <!-- Généré par JS -->
+                </div>
+            </div>
+
+            <!-- Choix 2 : Chaîne de responsabilité et gouvernance des RPROG -->
+            <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200">
+                <h3 class="text-lg font-bold text-navy-900 mb-1 flex items-center gap-2">
+                    <i class="fa-solid fa-sitemap text-chap1"></i>
+                    <span>1.2. Architecture de la chaîne de responsabilité (Doctrine de gestion)</span>
+                </h3>
+                <p class="text-sm text-slate-600 mb-4">
+                    Quel degré d'autonomie accordez-vous aux <span class="glossary-term" onclick="showTerm('RPROG')">RPROG</span> et comment organisez-vous le dialogue de gestion avec le Ministère des Finances ?
+                </p>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4" id="governance-models-grid">
+                    <!-- Généré par JS -->
+                </div>
+            </div>
+
+            <!-- Encart Pédagogique Récapitulatif Chapitre 1 -->
+            <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+                <div class="flex items-start gap-3">
+                    <i class="fa-solid fa-graduation-cap text-chap1 text-xl mt-0.5"></i>
+                    <div class="text-sm text-blue-950">
+                        <strong>Rappel clé du Chapitre 1 :</strong> Dans le budget-programme, le Parlement vote les crédits par <em>Programme</em> (regroupant des actions concourant à une politique publique) et non plus par nature de dépense. Le Ministre est responsable devant le Parlement, et le <strong>RPROG</strong> pilote la performance opérationnelle.
+                    </div>
+                </div>
+                <button onclick="goToStep(2)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-chap1 hover:bg-blue-700 text-white font-semibold shadow-md transition flex items-center justify-center gap-2 shrink-0">
+                    <span>Passer au Cadrage (Chap. 2)</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- CHAPITRE 2 : CADRAGE MACRO-BUDGÉTAIRE (TOFE & ESPACE BUDGÉTAIRE)      -->
+        <!-- ===================================================================== -->
+        <section id="step-2" class="step-panel hidden space-y-6">
+            <!-- Bannière Chapitre 2 -->
+            <div class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 shadow-lg">
+                <div class="flex flex-col md:flex-row items-start md:items-center gap-5">
+                    <div class="w-14 h-14 rounded-full bg-chap2 text-white font-serif font-bold text-2xl flex items-center justify-center shrink-0 shadow-md border-2 border-white/20">
+                        2
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-widest text-teal-300">Chapitre 2 • Cadrage Macro-Budgétaire</div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold">Projection du TOFE & Mesure de l'Espace Budgétaire</h2>
+                        <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+                            Avant toute répartition sectorielle, vous devez élaborer le <span class="glossary-term text-amber-300 border-amber-300" onclick="showTerm('DPBEP')">DPBEP</span> et projeter le <span class="glossary-term text-amber-300 border-amber-300" onclick="showTerm('TOFE')">TOFE</span> sur 3 ans (N, N+1, N+2). Votre mission : dégager un <strong>espace budgétaire</strong> suffisant pour investir tout en respectant les critères de convergence communautaires (Déficit ≤ 3 % du PIB, Dette ≤ 70 % du PIB).
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Colonne Gauche : Leviers Macro-Budgétaires (5 colonnes) -->
+                <div class="lg:col-span-5 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-6">
+                    <div>
+                        <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i class="fa-solid fa-sliders text-chap2"></i>
+                            <span>Leviers de Politique Budgétaire</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">Ajustez vos paramètres macroéconomiques pour l'année N et observez l'impact immédiat sur le TOFE et l'espace budgétaire.</p>
+                    </div>
+
+                    <!-- Levier 1 : Mobilisation des recettes fiscales -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="font-semibold text-sm text-navy-900">Effort de mobilisation fiscale</label>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800" id="val-tax-effort">+0.5% PIB</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Digitalisation des impôts, élargissement de l'assiette et réduction des exonérations.</p>
+                        <input type="range" id="slider-tax" min="-0.5" max="2.5" step="0.25" value="0.5" oninput="updateMacroModel()">
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span>Allègement (-0.5%)</span>
+                            <span>Modéré (+0.5%)</span>
+                            <span>Ambitieux (+2.5%)</span>
+                        </div>
+                    </div>
+
+                    <!-- Levier 2 : Maîtrise de la masse salariale & fonctionnement courant -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="font-semibold text-sm text-navy-900">Maîtrise des dépenses courantes</label>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800" id="val-current-ctrl">Équilibrée</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Contrôle des recrutements hors secteurs sociaux, rationalisation du train de vie de l'État et subventions.</p>
+                        <input type="range" id="slider-current" min="-150" max="150" step="25" value="0" oninput="updateMacroModel()">
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span>Expansion (+150 Mds)</span>
+                            <span>Neutre (0)</span>
+                            <span>Austérité (-150 Mds)</span>
+                        </div>
+                    </div>
+
+                    <!-- Levier 3 : Stratégie de financement et d'endettement -->
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-center">
+                            <label class="font-semibold text-sm text-navy-900">Plafond d'emprunt net autorisé</label>
+                            <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800" id="val-borrowing">280 Mds FCFA</span>
+                        </div>
+                        <p class="text-xs text-slate-600">Mobilisation d'emprunts concessionnels et titres publics régionaux pour financer le déficit.</p>
+                        <input type="range" id="slider-borrowing" min="100" max="650" step="20" value="280" oninput="updateMacroModel()">
+                        <div class="flex justify-between text-[11px] text-slate-400">
+                            <span>Prudent (100 Mds)</span>
+                            <span>Modéré (350 Mds)</span>
+                            <span>Aggressif (650 Mds)</span>
+                        </div>
+                    </div>
+
+                    <!-- Alertes Critères de Convergence -->
+                    <div id="convergence-alerts" class="space-y-2">
+                        <!-- Injecté dynamiquement -->
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : TOFE Pluriannuel & Espace Budgétaire (7 colonnes) -->
+                <div class="lg:col-span-7 space-y-6">
+                    <!-- Carte Espace Budgétaire -->
+                    <div class="bg-gradient-to-r from-navy-900 to-navy-800 text-white rounded-2xl p-6 shadow-md">
+                        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
+                            <div>
+                                <div class="text-xs font-bold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                                    <span>Résultat du cadrage • Année N</span>
+                                    <span class="glossary-term text-white border-white text-[11px]" onclick="showTerm('ESPACE')">Qu'est-ce que l'espace budgétaire ?</span>
+                                </div>
+                                <h3 class="text-2xl sm:text-3xl font-extrabold mt-1">
+                                    Espace Budgétaire Disponible : <span class="text-amber-400" id="tofe-fiscal-space">420 Mds FCFA</span>
+                                </h3>
+                                <p class="text-xs text-slate-300 mt-1">
+                                    Marge financière nette disponible pour financer les programmes sectoriels et nouveaux investissements après couverture des dépenses obligatoires (masse salariale, intérêts de la dette, fonctionnement minimal).
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tableau TOFE sur 3 ans -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border border-slate-200 overflow-x-auto">
+                        <div class="flex justify-between items-center mb-4">
+                            <h3 class="text-base font-bold text-navy-900">
+                                Tableau des Opérations Financières de l'État (TOFE Projeté)
+                            </h3>
+                            <span class="text-xs text-slate-500 font-medium">En milliards de FCFA (et % du PIB)</span>
+                        </div>
+                        
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-navy-900 border-b-2 border-slate-300">
+                                    <th class="py-2.5 px-3 font-bold rounded-tl-lg">Agrégats du TOFE</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">Année N-1 (Réal.)</th>
+                                    <th class="py-2.5 px-3 font-bold text-right bg-teal-50/80 text-teal-950">Année N (Budget)</th>
+                                    <th class="py-2.5 px-3 font-bold text-right">Année N+1 (Proj.)</th>
+                                    <th class="py-2.5 px-3 font-bold text-right rounded-tr-lg">Année N+2 (Proj.)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tofe-table-body" class="divide-y divide-slate-200">
+                                <!-- Généré dynamiquement par JS -->
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Jauges visuelles des critères de convergence -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-700">Critère 1 : Solde Budgétaire Global / PIB</span>
+                                <span id="gauge-deficit-label" class="text-emerald-600">-2.8% (Conforme)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden relative">
+                                <!-- Ligne seuil -3% -->
+                                <div class="absolute top-0 bottom-0 left-[50%] w-0.5 bg-red-600 z-10" title="Plafond -3.0%"></div>
+                                <div id="gauge-deficit-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 46%"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>0% (Équilibre)</span>
+                                <span class="text-red-600 font-semibold">Seuil : -3.0%</span>
+                                <span>-6.0%</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-sm">
+                            <div class="flex justify-between text-xs font-bold mb-1">
+                                <span class="text-slate-700">Critère 2 : Encours de la Dette / PIB</span>
+                                <span id="gauge-debt-label" class="text-emerald-600">54.0% (Conforme)</span>
+                            </div>
+                            <div class="w-full bg-slate-200 h-3 rounded-full overflow-hidden relative">
+                                <div class="absolute top-0 bottom-0 left-[70%] w-0.5 bg-red-600 z-10" title="Plafond 70%"></div>
+                                <div id="gauge-debt-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 54%"></div>
+                            </div>
+                            <div class="flex justify-between text-[10px] text-slate-400 mt-1">
+                                <span>0%</span>
+                                <span class="text-red-600 font-semibold">Plafond : 70.0%</span>
+                                <span>100%</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Chapitre 2 -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl border border-slate-200">
+                <button onclick="goToStep(1)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Retour aux Fondamentaux</span>
+                </button>
+                <div class="text-xs text-slate-500 text-center">
+                    Votre espace budgétaire de <strong class="text-navy-900" id="step2-footer-space">420 Mds FCFA</strong> servira de plafond pour la programmation sectorielle.
+                </div>
+                <button onclick="goToStep(3)" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-chap2 hover:bg-teal-700 text-white font-semibold shadow-md transition flex items-center justify-center gap-2">
+                    <span>Arrêter le Cadrage & Programmer (Chap. 3)</span>
+                    <i class="fa-solid fa-arrow-right"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- CHAPITRE 3 : PROGRAMMATION (CDMT, PLAFONDS & PIP)                     -->
+        <!-- ===================================================================== -->
+        <section id="step-3" class="step-panel hidden space-y-6">
+            <!-- Bannière Chapitre 3 -->
+            <div class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 shadow-lg">
+                <div class="flex flex-col md:flex-row items-start md:items-center gap-5">
+                    <div class="w-14 h-14 rounded-full bg-chap3 text-white font-serif font-bold text-2xl flex items-center justify-center shrink-0 shadow-md border-2 border-white/20">
+                        3
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-widest text-amber-300">Chapitre 3 • Programmation Pluriannuelle</div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold">Arbitrage du CDMT & Sélection du Portefeuille PIP</h2>
+                        <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+                            Vous devez maintenant répartir votre espace budgétaire entre les 4 grands programmes ministériels dans le cadre du <span class="glossary-term text-amber-300 border-amber-300" onclick="showTerm('CDMT')">CDMT</span>, puis sélectionner les projets matures du <span class="glossary-term text-amber-300 border-amber-300" onclick="showTerm('PIP')">Programme d'Investissements Publics (PIP)</span> sans dépasser votre enveloppe globale.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Barre d'état de l'enveloppe budgétaire à répartir -->
+            <div class="bg-white rounded-2xl p-5 shadow-sm border-2 border-amber-400/60">
+                <div class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-slate-500">Contrainte Budgétaire Globale (Année N)</span>
+                        <h3 class="text-xl font-extrabold text-navy-900">
+                            Alloué : <span id="prog-allocated" class="text-chap3">0</span> / <span id="prog-ceiling">420</span> Mds FCFA
+                        </h3>
+                    </div>
+                    <div class="flex items-center gap-3">
+                        <div class="px-4 py-2 rounded-xl text-sm font-bold" id="prog-remaining-badge">
+                            Solde disponible : <span id="prog-remaining">420</span> Mds FCFA
+                        </div>
+                        <button onclick="autoBalanceBudget()" class="px-3 py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold border border-slate-300 transition">
+                            <i class="fa-solid fa-wand-magic-sparkles text-amber-600 mr-1"></i> Répartition équilibrée
+                        </button>
+                    </div>
+                </div>
+                <!-- Barre visuelle de consommation de l'espace budgétaire -->
+                <div class="w-full bg-slate-200 h-4 rounded-full overflow-hidden flex" id="prog-allocation-bar">
+                    <!-- Segments injectés par JS -->
+                </div>
+                <div class="flex flex-wrap gap-4 mt-2 text-xs text-slate-600">
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-blue-600 inline-block"></span> Éducation</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-emerald-600 inline-block"></span> Santé</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-amber-500 inline-block"></span> Infrastructures</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-teal-600 inline-block"></span> Agriculture</span>
+                    <span class="flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-purple-600 inline-block"></span> Projets PIP</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+                <!-- Colonne Gauche : Plafonds par Programmes / CDMT (6 colonnes) -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-chap3"></i>
+                            <span>3.1. Enveloppes des Programmes (CDMT / DPPD)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">Fixez les crédits de fonctionnement et d'intervention de chaque programme ministériel. Chaque programme possède un indicateur de performance cible.</p>
+                    </div>
+
+                    <div class="space-y-4" id="programs-allocation-list">
+                        <!-- Généré dynamiquement par JS -->
+                    </div>
+                </div>
+
+                <!-- Colonne Droite : Portefeuille d'Investissements Publics (PIP) (6 colonnes) -->
+                <div class="lg:col-span-6 bg-white rounded-2xl p-6 shadow-sm border border-slate-200 space-y-5">
+                    <div>
+                        <h3 class="text-lg font-bold text-navy-900 flex items-center gap-2">
+                            <i class="fa-solid fa-helmet-safety text-chap3"></i>
+                            <span>3.2. Arbitrage du Portefeuille d'Investissements (PIP)</span>
+                        </h3>
+                        <p class="text-xs text-slate-500 mt-1">Sélectionnez les projets structurants à inscrire au budget. Attention aux <strong>charges récurrentes</strong> (entretien, personnel) qu'ils généreront en N+1 et N+2 !</p>
+                    </div>
+
+                    <div class="space-y-3" id="pip-projects-list">
+                        <!-- Généré dynamiquement par JS -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Navigation Chapitre 3 -->
+            <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white p-4 rounded-xl border border-slate-200">
+                <button onclick="goToStep(2)" class="w-full sm:w-auto px-5 py-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 font-semibold transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    <span>Revoir le Cadrage TOFE</span>
+                </button>
+                <div id="step3-warning" class="text-xs font-semibold text-amber-700 text-center">
+                    Vérifiez que votre allocation totale ne dépasse pas l'espace budgétaire.
+                </div>
+                <button onclick="validateProgrammingAndStartExecution()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-chap3 hover:bg-amber-600 text-white font-semibold shadow-md transition flex items-center justify-center gap-2">
+                    <span>Promulguer la Loi de Finances & Exécuter (Chap. 4)</span>
+                    <i class="fa-solid fa-gavel"></i>
+                </button>
+            </div>
+        </section>
+
+        <!-- ===================================================================== -->
+        <!-- CHAPITRE 4 : EXÉCUTION, SUIVI DES ÉCARTS & RAP                        -->
+        <!-- ===================================================================== -->
+        <section id="step-4" class="step-panel hidden space-y-6">
+            <!-- Bannière Chapitre 4 -->
+            <div class="bg-navy-900 text-white rounded-2xl p-6 sm:p-8 shadow-lg">
+                <div class="flex flex-col md:flex-row items-start md:items-center gap-5">
+                    <div class="w-14 h-14 rounded-full bg-chap4 text-white font-serif font-bold text-2xl flex items-center justify-center shrink-0 shadow-md border-2 border-white/20">
+                        4
+                    </div>
+                    <div class="space-y-2">
+                        <div class="text-xs font-bold uppercase tracking-widest text-purple-300">Chapitre 4 • Exécution & Reddition des Comptes</div>
+                        <h2 class="font-serif text-2xl sm:text-3xl font-bold">Pilotage en Cours d'Exercice & Rapport Annuel de Performance</h2>
+                        <p class="text-slate-300 text-sm sm:text-base max-w-4xl leading-relaxed">
+                            La Loi de Finances est en cours d'exécution. Réagissez aux chocs conjoncturels en mobilisant les outils de gestion du budget-programme (<span class="glossary-term text-amber-300 border-amber-300" onclick="showTerm('FONGIBILITE')">fongibilité asymétrique</span>, régulation budgétaire), puis examinez votre <span class="glossary-term text-amber-300 border-amber-300" onclick="showTerm('RAP')">Rapport Annuel de Performance (RAP)</span> devant la Cour des Comptes.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- PHASE 4A : ÉVÉNEMENTS DE GESTION EN COURS D'ANNÉE -->
+            <div id="execution-events-container" class="space-y-6">
+                <!-- Généré dynamiquement par JS (Choc S1 et Choc S2) -->
+            </div>
+
+            <!-- PHASE 4B : RAPPORT ANNUEL DE PERFORMANCE (RAP) & LOI DE RÈGLEMENT -->
+            <div id="rap-report-container" class="hidden space-y-6">
+                <!-- Généré dynamiquement à la fin de l'exécution -->
+            </div>
+        </section>
+
+    </main>
+
+    <!-- PIED DE PAGE -->
+    <footer class="bg-navy-900 text-slate-400 text-xs py-5 mt-12 border-t border-slate-800 no-print">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-3">
+            <div>
+                Simulation pédagogique interactive • Gestion des Finances Publiques en mode Budget-Programme (Directives UEMOA / CEMAC)
+            </div>
+            <div class="flex items-center gap-4">
+                <span>Chapitre 1 : Fondamentaux</span>
+                <span>•</span>
+                <span>Chapitre 2 : Cadrage</span>
+                <span>•</span>
+                <span>Chapitre 3 : Programmation</span>
+                <span>•</span>
+                <span>Chapitre 4 : Exécution</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- MODALE LEXIQUE PÉDAGOGIQUE -->
+    <div id="glossary-modal" class="fixed inset-0 bg-slate-900/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+            <div class="bg-navy-900 text-white px-6 py-4 flex justify-between items-center">
+                <h3 class="font-serif font-bold text-lg flex items-center gap-2">
+                    <i class="fa-solid fa-book-bookmark text-amber-400"></i>
+                    <span>Glossaire Officiel : Budget-Programme (UEMOA / CEMAC)</span>
+                </h3>
+                <button onclick="closeGlossaryModal()" class="text-slate-300 hover:text-white text-xl">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 divide-y divide-slate-100" id="glossary-content">
+                <!-- Rempli par JS -->
+            </div>
+            <div class="bg-slate-50 px-6 py-3 border-t border-slate-200 text-right">
+                <button onclick="closeGlossaryModal()" class="px-4 py-2 rounded-lg bg-navy-900 text-white text-sm font-semibold hover:bg-navy-800">
+                    Fermer le lexique
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LOGIQUE ÉCONOMIQUE, BUDGÉTAIRE ET PÉDAGOGIQUE -->
+    <script>
+        // =========================================================================
+        // 1. BASE DE CONNAISSANCES PÉDAGOGIQUES (GLOSSAIRE DU COURS)
+        // =========================================================================
+        const GLOSSARY = {
+            "RPROG": {
+                title: "Responsable de Programme (RPROG)",
+                chapter: "Chapitre 1 • Fondamentaux",
+                definition: "Haut fonctionnaire désigné par le Ministre sectoriel pour piloter un programme budgétaire. Il élabore le projet annuel de performance (PAP), répartit les crédits entre les services (BOP), exerce la fongibilité asymétrique et rend compte des résultats dans le Rapport Annuel de Performance (RAP)."
+            },
+            "TOFE": {
+                title: "Tableau des Opérations Financières de l'État (TOFE)",
+                chapter: "Chapitre 2 • Cadrage",
+                definition: "Document de synthèse macro-budgétaire qui retrace l'ensemble des recettes (fiscales, non fiscales, dons), des dépenses (courantes et en capital), le solde budgétaire global et les opérations de financement (endettement intérieur/extérieur) de l'État."
+            },
+            "DPBEP": {
+                title: "Document de Programmation Budgétaire et Économique Pluriannuelle (DPBEP)",
+                chapter: "Chapitre 2 • Cadrage",
+                definition: "Instrument de cadrage à moyen terme (3 ans glissants) qui fixe les objectifs d'équilibre budgétaire et financier, évalue les recettes et détermine les grandes masses de dépenses par nature et par ministère avant le vote de la loi de finances."
+            },
+            "ESPACE": {
+                title: "Espace Budgétaire (Fiscal Space)",
+                chapter: "Chapitre 2 • Cadrage",
+                definition: "Marge de manœuvre financière disponible dans le budget de l'État permettant d'allouer des ressources à des politiques publiques prioritaires ou à des investissements nouveaux sans compromettre la soutenabilité de la dette ni les critères de convergence."
+            },
+            "CDMT": {
+                title: "Cadre des Dépenses à Moyen Terme (CDMT) & DPPD",
+                chapter: "Chapitre 3 • Programmation",
+                definition: "Outil de programmation pluriannuelle (3 ans) qui traduit les priorités stratégiques de l'État en plafonds de dépenses par ministère et par programme (déclinés dans les Documents de Programmation Pluriannuelle des Dépenses - DPPD)."
+            },
+            "PIP": {
+                title: "Programme d'Investissements Publics (PIP)",
+                chapter: "Chapitre 3 • Programmation",
+                definition: "Portefeuille glissant sur 3 ans regroupant l'ensemble des projets d'investissement public matures retenus par l'État. Sa soutenabilité exige d'intégrer les coûts récurrents futurs (entretien, personnel) dans le budget de fonctionnement."
+            },
+            "FONGIBILITE": {
+                title: "Fongibilité Asymétrique des Crédits",
+                chapter: "Chapitre 4 • Exécution",
+                definition: "Souplesse de gestion accordée au RPROG : il peut redéployer librement les crédits au sein d'un même programme (par exemple d'investissement vers fonctionnement), MAIS il lui est strictement interdit d'abonder les crédits de personnel (masse salariale) à partir d'autres natures de dépenses."
+            },
+            "RAP": {
+                title: "Rapport Annuel de Performance (RAP)",
+                chapter: "Chapitre 4 • Exécution",
+                definition: "Document annexé au projet de Loi de Règlement, élaboré par chaque RPROG en fin d'exercice. Il compare les prévisions budgétaires et les cibles d'indicateurs aux réalisations effectives, explique les écarts et éclaire le Parlement et la Cour des Comptes."
+            }
+        };
+
+        // =========================================================================
+        // 2. DONNÉES DE SIMULATION (PROFILS DE PAYS, GOUVERNANCE, PROGRAMMES, PIP)
+        // =========================================================================
+        const COUNTRY_PROFILES = [
+            {
+                id: "coastal",
+                name: "République Côtier-Atlantique",
+                tag: "Économie portuaire & exportatrice",
+                icon: "fa-ship",
+                gdp: 12000, // Mds FCFA
+                growthBase: 5.4,
+                taxRatioBase: 14.5, // % du PIB
+                nonTaxAndGrants: 220, // Mds FCFA
+                debtStock: 6240, // 52% du PIB
+                interestRate: 0.045,
+                rigidCurrentBase: 1320, // Masse salariale + fonctionnements incompressibles
+                socialExpectation: "Forte demande en infrastructures énergétiques et emploi urbain.",
+                shockContext: "coastal"
+            },
+            {
+                id: "sahel",
+                name: "Union Sahélienne des Savanes",
+                tag: "Économie agricole & minière",
+                icon: "fa-wheat-awn",
+                gdp: 7500,
+                growthBase: 4.8,
+                taxRatioBase: 13.0,
+                nonTaxAndGrants: 260, // Plus de dons / appuis budgétaires
+                debtStock: 3600, // 48% du PIB
+                interestRate: 0.035, // Dette plus concessionnelle
+                rigidCurrentBase: 860,
+                socialExpectation: "Urgence sur l'éducation, la santé rurale et la souveraineté alimentaire.",
+                shockContext: "sahel"
+            },
+            {
+                id: "emerging",
+                name: "Fédération Émergente du Centre",
+                tag: "Économie diversifiée & services",
+                icon: "fa-city",
+                gdp: 16500,
+                growthBase: 6.1,
+                taxRatioBase: 16.0,
+                nonTaxAndGrants: 180,
+                debtStock: 10230, // 62% du PIB (plus proche du plafond 70%)
+                interestRate: 0.055, // Plus exposée aux marchés financiers
+                rigidCurrentBase: 1950,
+                socialExpectation: "Transition numérique, qualité des services publics et maîtrise de la dette.",
+                shockContext: "emerging"
+            }
+        ];
+
+        const GOVERNANCE_MODELS = [
+            {
+                id: "balanced",
+                title: "Responsabilisation Encadrée (Recommandé)",
+                badge: "Équilibre UEMOA/CEMAC",
+                badgeColor: "bg-emerald-100 text-emerald-800",
+                desc: "Dialogue de gestion trimestriel, contrôle financier allégé a priori sur les dépenses courantes, pleine fongibilité asymétrique accordée aux RPROG.",
+                execBonus: 0.06, // +6% taux d'exécution
+                perfBonus: 8,    // +8 pts performance
+                wasteRisk: 0.02
+            },
+            {
+                id: "centralized",
+                title: "Contrôle Centralisé A Priori Strict",
+                badge: "Prudence Comptable",
+                badgeColor: "bg-blue-100 text-blue-800",
+                desc: "Visa préalable du Contrôleur Financier sur chaque engagement. Faible autonomie des RPROG : peu de dérapages financiers mais lenteurs d'exécution.",
+                execBonus: -0.08,
+                perfBonus: -4,
+                wasteRisk: 0.00
+            },
+            {
+                id: "autonomous",
+                title: "Délégation Maximale aux RPROG",
+                badge: "Haute Agilité / Risque",
+                badgeColor: "bg-amber-100 text-amber-800",
+                desc: "Très forte autonomie donnée aux ministères sectoriels dès le début d'année. Accélère les décaissements mais expose à des écarts de gestion si le suivi est faible.",
+                execBonus: 0.10,
+                perfBonus: 5,
+                wasteRisk: 0.07
+            }
+        ];
+
+        const SECTOR_PROGRAMS = [
+            {
+                id: "edu",
+                name: "Programme 1 : Éducation & Capital Humain",
+                ministry: "Ministère de l'Éducation Nationale",
+                color: "blue",
+                hex: "#2563eb",
+                icon: "fa-graduation-cap",
+                kpiName: "Taux d'achèvement du primaire",
+                kpiUnit: "%",
+                kpiBase: 68,
+                kpiTargetStep: 0.08, // gain par Md alloué
+                defaultShare: 0.24
+            },
+            {
+                id: "health",
+                name: "Programme 2 : Santé & Protection Sociale",
+                ministry: "Ministère de la Santé Publique",
+                color: "emerald",
+                hex: "#059669",
+                icon: "fa-heart-pulse",
+                kpiName: "Couverture sanitaire de base",
+                kpiUnit: "%",
+                kpiBase: 52,
+                kpiTargetStep: 0.09,
+                defaultShare: 0.20
+            },
+            {
+                id: "infra",
+                name: "Programme 3 : Infrastructures, Énergie & Numérique",
+                ministry: "Ministère des Travaux Publics & Énergie",
+                color: "amber",
+                hex: "#d97706",
+                icon: "fa-bolt",
+                kpiName: "Taux d'accès à l'électricité",
+                kpiUnit: "%",
+                kpiBase: 49,
+                kpiTargetStep: 0.07,
+                defaultShare: 0.22
+            },
+            {
+                id: "agri",
+                name: "Programme 4 : Agriculture & Souveraineté Alimentaire",
+                ministry: "Ministère de l'Agriculture & Hydraulique",
+                color: "teal",
+                hex: "#0d9488",
+                icon: "fa-seedling",
+                kpiName: "Taux de couverture céréalière",
+                kpiUnit: "%",
+                kpiBase: 74,
+                kpiTargetStep: 0.10,
+                defaultShare: 0.16
+            }
+        ];
+
+        const PIP_PROJECTS = [
+            {
+                id: "pip_solar",
+                title: "Centrale Solaire Régionale & Réseau HT (120 MW)",
+                sector: "Énergie",
+                costN: 65, // Mds FCFA en année N
+                recurrentCost: 6, // Mds/an en N+1 et N+2
+                gdpBoost: 0.35, // +0.35% croissance PIB N+1
+                socialGain: 7,
+                kpiBonus: { program: "infra", value: 6.5 },
+                selected: true
+            },
+            {
+                id: "pip_hospitals",
+                title: "Programme de 15 Hôpitaux de District & Maternités",
+                sector: "Santé",
+                costN: 50,
+                recurrentCost: 11, // Coût récurrent élevé (personnel soignant)
+                gdpBoost: 0.15,
+                socialGain: 9,
+                kpiBonus: { program: "health", value: 7.5 },
+                selected: true
+            },
+            {
+                id: "pip_highway",
+                title: "Corridor Routier d'Intégration Régionale (180 km)",
+                sector: "Infrastructures",
+                costN: 85,
+                recurrentCost: 5,
+                gdpBoost: 0.45,
+                socialGain: 6,
+                kpiBonus: { program: "infra", value: 5.0 },
+                selected: false
+            },
+            {
+                id: "pip_irrigation",
+                title: "Aménagements Hydro-Agricoles & Périmètres Irrigués",
+                sector: "Agriculture",
+                costN: 40,
+                recurrentCost: 4,
+                gdpBoost: 0.25,
+                socialGain: 8,
+                kpiBonus: { program: "agri", value: 8.0 },
+                selected: false
+            },
+            {
+                id: "pip_lycees",
+                title: "Construction de 40 Lycées Techniques et Professionnels",
+                sector: "Éducation",
+                costN: 45,
+                recurrentCost: 9,
+                gdpBoost: 0.20,
+                socialGain: 8,
+                kpiBonus: { program: "edu", value: 6.0 },
+                selected: false
+            }
+        ];
+
+        // =========================================================================
+        // 3. ÉTAT GLOBAL DE LA SIMULATION
+        // =========================================================================
+        let state = {
+            currentStep: 1,
+            countryId: "coastal",
+            govId: "balanced",
+            // Paramètres Chapitre 2
+            taxEffort: 0.5,       // en % du PIB
+            currentControl: 0,    // économie (-) ou hausse (+) en Mds FCFA
+            borrowing: 280,       // emprunt net en Mds FCFA
+            // Résultats calculés Chapitre 2
+            macro: {},
+            // Allocations Chapitre 3
+            allocations: {
+                edu: 100,
+                health: 80,
+                infra: 90,
+                agri: 65
+            },
+            pipSelection: {
+                pip_solar: true,
+                pip_hospitals: true,
+                pip_highway: false,
+                pip_irrigation: false,
+                pip_lycees: false
+            },
+            // Décisions d'exécution Chapitre 4
+            execDecisions: {
+                shock1: null,
+                shock2: null
+            },
+            executionCompleted: false
+        };
+
+        // =========================================================================
+        // 4. INITIALISATION & RENDU DES COMPOSANTS UI
+        // =========================================================================
+        window.onload = function() {
+            renderGlossaryContent();
+            renderStep1Options();
+            updateMacroModel();
+            initDefaultAllocations();
+            renderStepper();
+        };
+
+        function getSelectedCountry() {
+            return COUNTRY_PROFILES.find(c => c.id === state.countryId);
         }
-        // Ligne
-        ctx.beginPath();
-        ds.data.forEach((v, i) => {
-          const x = xPos(i), y = yPos(v);
-          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-        });
-        ctx.strokeStyle = ds.color;
-        ctx.lineWidth = 2.5;
-        ctx.lineJoin = "round";
-        ctx.stroke();
-        // Points
-        if (n <= 31) {
-          ctx.fillStyle = ds.color;
-          ds.data.forEach((v, i) => {
-            ctx.beginPath();
-            ctx.arc(xPos(i), yPos(v), 3, 0, Math.PI * 2);
-            ctx.fill();
-          });
+
+        function getSelectedGov() {
+            return GOVERNANCE_MODELS.find(g => g.id === state.govId);
         }
-      });
-    }
-
-    // Légende
-    ctx.font = "12px Arial, sans-serif";
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
-    const items = this.datasets.map(ds => ({
-      name: ds.label,
-      color: ds.color,
-      width: ctx.measureText(ds.label).width + 30
-    }));
-    const totalW = items.reduce((s, it) => s + it.width, 0);
-    let lx = Math.max(8, (W - totalW) / 2);
-    const ly = H - 14;
-    items.forEach(it => {
-      ctx.fillStyle = it.color;
-      ctx.fillRect(lx, ly - 5, 14, 10);
-      ctx.fillStyle = "#17243a";
-      ctx.fillText(it.name, lx + 19, ly);
-      lx += it.width;
-    });
-
-    // Survol / infobulle
-    if (this.hover !== null) {
-      const i = this.hover;
-      const gx = xPos(i);
-
-      if (!isBar) {
-        ctx.strokeStyle = "rgba(23,36,58,.35)";
-        ctx.setLineDash([4, 4]);
-        ctx.beginPath();
-        ctx.moveTo(gx, T);
-        ctx.lineTo(gx, T + h);
-        ctx.stroke();
-        ctx.setLineDash([]);
-      } else {
-        ctx.fillStyle = "rgba(23,36,58,.06)";
-        ctx.fillRect(gx - w / n / 2, T, w / n, h);
-      }
-
-      const lines = [String(this.cfg.hoverPrefix || "") + this.labels[i]]
-        .concat(this.datasets.map(ds => ds.label + " : " + this.fmt(ds.data[i])));
-      ctx.font = "12px Arial, sans-serif";
-      const bw = Math.max(...lines.map(s => ctx.measureText(s).width)) + 20;
-      const bh = lines.length * 18 + 10;
-      let bx = gx + 14;
-      if (bx + bw > W - 4) bx = gx - 14 - bw;
-      if (bx < 4) bx = 4;
-      const by = T + 6;
-
-      ctx.fillStyle = "rgba(16,43,80,.94)";
-      ctx.fillRect(bx, by, bw, bh);
-      ctx.fillStyle = "#ffffff";
-      ctx.textAlign = "left";
-      ctx.textBaseline = "middle";
-      lines.forEach((s, k) => {
-        ctx.font = (k === 0 ? "bold " : "") + "12px Arial, sans-serif";
-        ctx.fillText(s, bx + 10, by + 14 + k * 18);
-      });
-    }
-  }
-}
-
-let debtChart, nominalChart, componentsChart, scenarioChart;
-
-function createCharts() {
-  debtChart = new MiniChart("debtChart", {
-    type:"line",
-    title:"Évolution du ratio dette / PIB",
-    unit:"%",
-    xTitle:"Année",
-    hoverPrefix:"Année "
-  });
-
-  nominalChart = new MiniChart("nominalChart", {
-    type:"line",
-    title:"Dette et PIB nominal (milliards FCFA)",
-    unit:"",
-    decimals:1,
-    xTitle:"Année",
-    hoverPrefix:"Année "
-  });
-
-  componentsChart = new MiniChart("componentsChart", {
-    type:"bar",
-    title:"Décomposition de la variation annuelle du ratio (points de PIB)",
-    unit:"%",
-    xTitle:"Année",
-    hoverPrefix:"Année "
-  });
-
-  scenarioChart = new MiniChart("scenarioChart", {
-    type:"line",
-    title:"Comparaison des scénarios de dette",
-    unit:"%",
-    xTitle:"Année",
-    hoverPrefix:"Année "
-  });
-}
-
-// ==========================================
-// 4. INTERPRETATION ECONOMIQUE
-// ==========================================
-
-function interpret(p,rows) {
-
-  const last = rows[rows.length-1];
-
-  const initialSnowball =
-    (p.interest-p.growth)/(1+p.growth)*p.debt;
-
-  const stabilizing =
-    -initialSnowball-p.sfa-
-    (p.debt*p.fxShare*p.depreciation/(1+p.growth));
-
-  let messages=[];
-
-  if(p.interest>p.growth) {
-    messages.push(
-      "Le taux d'intérêt nominal est supérieur à la croissance nominale. "+
-      "Le différentiel intérêt-croissance exerce une pression à la hausse "+
-      "sur le ratio d'endettement."
-    );
-  } else if(p.interest<p.growth) {
-    messages.push(
-      "La croissance nominale est supérieure au taux d'intérêt. "+
-      "Cet écart contribue à réduire le ratio dette/PIB, toutes choses égales par ailleurs."
-    );
-  } else {
-    messages.push(
-      "Le taux d'intérêt et la croissance nominale sont égaux. "+
-      "L'effet boule de neige est nul dans ce modèle."
-    );
-  }
-
-  if(p.deficit>0) {
-    messages.push(
-      "Le pays présente un déficit primaire. Il ajoute chaque année "+
-      "un besoin de financement à son stock de dette."
-    );
-  } else if(p.deficit<0) {
-    messages.push(
-      "Le pays présente un excédent primaire, qui contribue "+
-      "à limiter la progression de la dette."
-    );
-  }
-
-  if(last.ratio>p.debt) {
-    messages.push(
-      "Le ratio de dette augmente sur la période simulée. "+
-      "Il faut examiner le différentiel intérêt-croissance, "+
-      "le déficit primaire, les ajustements stock-flux et le change."
-    );
-  } else {
-    messages.push(
-      "Le ratio de dette diminue sur la période simulée. "+
-      "Cette évolution dépend des hypothèses retenues."
-    );
-  }
-
-  if(p.fxShare>0 && p.depreciation>0) {
-    messages.push(
-      "La dépréciation augmente la valeur en monnaie nationale "+
-      "de la dette libellée en devises."
-    );
-  }
-
-  if(p.revenue>0) {
-    const burden = p.debt*p.interest/p.revenue*100;
-    messages.push(
-      "Les intérêts représentent initialement environ "+
-      burden.toFixed(2)+" % des recettes publiques."
-    );
-  }
-
-  messages.push(
-    "Le déficit primaire stabilisant initial est d'environ "+
-    (stabilizing*100).toFixed(2)+
-    " % du PIB. Un chiffre négatif signifie qu'un excédent primaire "+
-    "serait nécessaire pour stabiliser le ratio, selon les hypothèses du modèle."
-  );
-
-  return messages;
-}
-
-// ==========================================
-// 5. TABLEAU DE PROJECTION
-// ==========================================
-
-function renderTable(rows) {
-
-  const tbody=document.getElementById("projectionTable");
-  tbody.innerHTML="";
-
-  rows.forEach(r=>{
-    if(r.year===0)return;
-
-    const tr=document.createElement("tr");
-
-    const cells=[
-      r.year,
-      money(r.gdp),
-      money(r.debt),
-      percent(r.ratio),
-      money(r.interest),
-      money(r.primary),
-      r.serviceRatio===null?"N/D":percent(r.serviceRatio)
-    ];
-
-    cells.forEach(v=>{
-      const td=document.createElement("td");
-      td.textContent=v;
-      tr.appendChild(td);
-    });
-
-    tbody.appendChild(tr);
-  });
-}
-
-// ==========================================
-// 6. MISE A JOUR GLOBALE
-// ==========================================
-
-function update() {
-
-  try {
-
-    const p=parameters();
-    const rows=simulate(p);
-    const labels=rows.map(r=>r.year);
-
-    document.getElementById("initialDebt").textContent=percent(p.debt);
-    document.getElementById("initialDeficit").textContent=percent(p.deficit);
-    document.getElementById("initialInterest").textContent=percent(p.interest);
-    document.getElementById("initialGrowth").textContent=percent(p.growth);
-
-    const last=rows[rows.length-1];
-
-    document.getElementById("resultDebt").textContent=percent(last.ratio);
-
-    document.getElementById("variation").textContent=
-      ((last.ratio-p.debt)*100).toFixed(2)+" points";
-
-    const snowball=(p.interest-p.growth)/(1+p.growth)*p.debt;
-
-    document.getElementById("snowball").textContent=
-      (snowball*100).toFixed(2)+" points";
-
-    const stabilizing=
-      -snowball-p.sfa-
-      p.debt*p.fxShare*p.depreciation/(1+p.growth);
-
-    document.getElementById("stabilizing").textContent=
-      (stabilizing*100).toFixed(2)+" %";
-
-    const interestBurden=
-      p.revenue>0 ? p.debt*p.interest/p.revenue*100 : 0;
-
-    const serviceBurden=
-      p.revenue>0 ?
-      (p.debt*p.interest+p.debt*p.amortization)/p.revenue*100 : 0;
-
-    document.getElementById("interestBurden").textContent=
-      interestBurden.toFixed(2)+" %";
-
-    document.getElementById("serviceBurden").textContent=
-      serviceBurden.toFixed(2)+" %";
-
-    // Graphique 3.2
-    debtChart.setData(labels,[
-      {
-        label:"Dette / PIB",
-        data:rows.map(r=>r.ratio*100),
-        color:"#2457a7",
-        fill:true,
-        fillColor:"rgba(36,87,167,.12)"
-      }
-    ]);
-
-    // Graphique 3.3
-    nominalChart.setData(labels,[
-      {label:"Dette nominale",data:rows.map(r=>r.debt),color:"#16845b"},
-      {label:"PIB nominal",data:rows.map(r=>r.gdp),color:"#d58b24"}
-    ]);
-
-    // Graphique 3.4
-    const tail=rows.slice(1);
-    componentsChart.setData(tail.map(r=>r.year),[
-      {label:"Effet intérêt-croissance",data:tail.map(r=>r.snowball*100),color:"#2457a7"},
-      {label:"Déficit primaire",data:tail.map(r=>r.primaryEffect*100),color:"#d58b24"},
-      {label:"Autres ajustements",data:tail.map(r=>r.sfaEffect*100),color:"#16845b"},
-      {label:"Effet de change",data:tail.map(r=>r.fxEffect*100),color:"#c43d4b"}
-    ]);
-
-    renderTable(rows);
-
-    document.getElementById("interpretation").innerHTML=
-      interpret(p,rows).map(x=>"<p>• "+x+"</p>").join("");
-
-    updateScenarios(p);
-
-    window.currentRows=rows;
-
-  } catch(error) {
-    document.getElementById("interpretation").textContent=
-      error.message;
-  }
-}
-
-// ==========================================
-// 7. SCENARIOS
-// ==========================================
-
-function updateScenarios(p) {
-
-  const favorable={
-    ...p,
-    interest:Math.max(0,p.interest-.015),
-    growth:p.growth+.01,
-    deficit:p.deficit-.005
-  };
-
-  const stress={
-    ...p,
-    interest:p.interest+.02,
-    growth:p.growth-.02,
-    deficit:p.deficit+.01
-  };
-
-  const baseRows=simulate(p);
-  const favorableRows=simulate(favorable);
-  const stressRows=simulate(stress);
-
-  const labels=baseRows.map(r=>r.year);
-
-  scenarioChart.setData(labels,[
-    {label:"Référence",data:baseRows.map(r=>r.ratio*100),color:"#2457a7"},
-    {label:"Favorable",data:favorableRows.map(r=>r.ratio*100),color:"#16845b"},
-    {label:"Stress",data:stressRows.map(r=>r.ratio*100),color:"#c43d4b"}
-  ]);
-
-  const a=baseRows[baseRows.length-1].ratio*100;
-  const b=favorableRows[favorableRows.length-1].ratio*100;
-  const c=stressRows[stressRows.length-1].ratio*100;
-
-  document.getElementById("scenarioText").innerHTML=
-    "<p>À l'horizon choisi :</p>"+
-    "<p>Référence : "+a.toFixed(2)+" % du PIB.</p>"+
-    "<p>Scénario favorable : "+b.toFixed(2)+" % du PIB.</p>"+
-    "<p>Scénario de stress : "+c.toFixed(2)+" % du PIB.</p>"+
-    "<p>Écart entre stress et scénario favorable : "+
-    (c-b).toFixed(2)+" points de PIB.</p>"+
-    "<p>Ces résultats illustrent la sensibilité de la dette aux "+
-    "hypothèses macroéconomiques. Ils ne constituent pas des prévisions.</p>";
-}
-
-// ==========================================
-// 8. FISCALITE
-// ==========================================
-
-function updateTax() {
-
-  const gdp=Number(document.getElementById("taxBase").value);
-  const rate=Number(document.getElementById("taxRate").value)/100;
-  const improvement=Number(document.getElementById("taxImprovement").value)/100;
-
-  const initial=gdp*rate;
-  const final=gdp*(rate+improvement);
-
-  document.getElementById("taxInitial").textContent=
-    money(initial)+" milliards FCFA";
-
-  document.getElementById("taxFinal").textContent=
-    money(final)+" milliards FCFA";
-
-  document.getElementById("taxGain").textContent=
-    money(final-initial)+" milliards FCFA";
-
-  document.getElementById("taxInterpretation").textContent=
-    "À PIB constant, une hausse de "+
-    (improvement*100).toFixed(2)+
-    " point de recettes/PIB produirait "+
-    money(final-initial)+
-    " milliards FCFA supplémentaires. Ce calcul ne tient pas compte "+
-    "des réactions comportementales, des coûts de collecte ou des effets sur la croissance.";
-}
-
-function updateIncidence() {
-
-  const es=Number(document.getElementById("elasticSupply").value);
-  const ed=Number(document.getElementById("elasticDemand").value);
-
-  if(es<=0 || ed<=0)return;
-
-  const consumer=es/(es+ed);
-  const producer=ed/(es+ed);
-
-  document.getElementById("consumerShare").textContent=percent(consumer);
-  document.getElementById("producerShare").textContent=percent(producer);
-}
-
-// ==========================================
-// 9. INFLATION ET OLIVERA-TANZI
-// ==========================================
-
-function updateInflation() {
-
-  const tax=Number(document.getElementById("taxAmount").value);
-  const inflation=Number(document.getElementById("inflation").value)/100;
-  const delay=Number(document.getElementById("delay").value);
-
-  const real=tax/Math.pow(1+inflation,delay);
-  const loss=tax-real;
-
-  document.getElementById("realTax").textContent=money(real)+" FCFA";
-  document.getElementById("taxLoss").textContent=money(loss)+" FCFA";
-
-  document.getElementById("inflationInterpretation").textContent=
-    "Pour une recette nominale de "+money(tax)+
-    " FCFA, une inflation annuelle de "+
-    (inflation*100).toFixed(2)+
-    " % sur un délai de "+delay+
-    " année(s), la valeur réelle est de "+
-    money(real)+" FCFA.";
-}
-
-// ==========================================
-// 10. EFFICACITE
-// ==========================================
-
-function updateEfficiency() {
-
-  const score=Number(document.getElementById("efficiency").value);
-
-  document.getElementById("efficiencyValue").textContent=
-    (score*100).toFixed(0)+" %";
-
-  document.getElementById("efficiencyInterpretation").textContent=
-    "Le score de "+score.toFixed(2)+
-    " indique une efficacité technique estimée de "+
-    (score*100).toFixed(0)+
-    " % par rapport à la frontière du modèle. "+
-    "Il ne permet pas, à lui seul, de calculer une économie budgétaire réelle.";
-}
-
-// ==========================================
-// 11. EXPORT CSV
-// ==========================================
-
-function downloadCSV() {
-
-  if(!window.currentRows)return;
-
-  const rows=window.currentRows;
-
-  const header=[
-    "Annee","PIB_nominal","Dette_nominale",
-    "Dette_PIB","Interets","Deficit_primaire",
-    "Service_dette_recettes"
-  ];
-
-  const data=[header.join(";")];
-
-  rows.forEach(r=>{
-    data.push([
-      r.year,
-      r.gdp.toFixed(4),
-      r.debt.toFixed(4),
-      (r.ratio*100).toFixed(4),
-      r.interest.toFixed(4),
-      r.primary.toFixed(4),
-      (r.serviceRatio===null || r.serviceRatio===undefined)?
-        "":(r.serviceRatio*100).toFixed(4)
-    ].join(";"));
-  });
-
-  const blob=new Blob(
-    ["\uFEFF"+data.join("\n")],
-    {type:"text/csv;charset=utf-8;"}
-  );
-
-  const url=URL.createObjectURL(blob);
-  const a=document.createElement("a");
-
-  a.href=url;
-  a.download="simulation_dette_publique.csv";
-  a.click();
-
-  URL.revokeObjectURL(url);
-}
-
-// ==========================================
-// 12. REINITIALISATION
-// ==========================================
-
-function resetSimulation() {
-
-  const defaults={
-    debt:65,
-    interest:8,
-    growth:7,
-    deficit:1.5,
-    sfa:0,
-    revenue:18,
-    amortization:5,
-    fxShare:40,
-    depreciation:0
-  };
-
-  Object.entries(defaults).forEach(([id,v])=>{
-    document.getElementById(id).value=v;
-    document.getElementById(id+"N").value=v;
-  });
-
-  document.getElementById("horizon").value=15;
-
-  update();
-}
-
-// ==========================================
-// 13. INITIALISATION
-// ==========================================
-
-bindControls();
-
-bindPair("taxRate", updateTax);
-bindPair("taxImprovement", updateTax);
-bindPair("inflation", updateInflation);
-bindPair("delay", updateInflation);
-bindPair("efficiency", updateEfficiency);
-
-document.getElementById("taxBase").addEventListener("input",updateTax);
-document.getElementById("taxAmount").addEventListener("input",updateInflation);
-document.getElementById("elasticSupply").addEventListener("input",updateIncidence);
-document.getElementById("elasticDemand").addEventListener("input",updateIncidence);
-
-createCharts();
-update();
-updateTax();
-updateIncidence();
-updateInflation();
-updateEfficiency();
-
-</script>
 
+        // Barre de navigation supérieure (Stepper)
+        function renderStepper() {
+            const steps = [
+                { num: 1, title: "Fondamentaux", sub: "Cadre & RPROG", color: "bg-chap1", border: "border-chap1" },
+                { num: 2, title: "Cadrage", sub: "TOFE & Espace", color: "bg-chap2", border: "border-chap2" },
+                { num: 3, title: "Programmation", sub: "CDMT & PIP", color: "bg-chap3", border: "border-chap3" },
+                { num: 4, title: "Exécution", sub: "Suivi & RAP", color: "bg-chap4", border: "border-chap4" }
+            ];
+
+            const container = document.getElementById("stepper-container");
+            container.innerHTML = steps.map(s => {
+                const isActive = state.currentStep === s.num;
+                const isDone = state.currentStep > s.num;
+                const bgClass = isActive ? "bg-white text-navy-900 shadow-md ring-2 ring-amber-400" : 
+                                isDone ? "bg-navy-700/80 text-white hover:bg-navy-700 cursor-pointer" : 
+                                "bg-navy-900/50 text-slate-400 cursor-pointer hover:bg-navy-700/40";
+
+                return `
+                    <div onclick="goToStep(${s.num})" class="flex items-center gap-3 px-3 py-2 rounded-xl transition ${bgClass}">
+                        <div class="w-8 h-8 rounded-full ${s.color} text-white font-bold text-sm flex items-center justify-center shrink-0 shadow">
+                            ${isDone ? '<i class="fa-solid fa-check text-xs"></i>' : s.num}
+                        </div>
+                        <div class="min-w-0">
+                            <div class="text-[10px] font-bold uppercase tracking-wider opacity-75">Chapitre ${s.num}</div>
+                            <div class="text-xs sm:text-sm font-bold truncate">${s.title} <span class="hidden sm:inline font-normal opacity-80">• ${s.sub}</span></div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function goToStep(stepNum) {
+            if (stepNum === 4 && !validateStep3Check(false)) {
+                showToast("Attention : Votre programmation dépasse l'espace budgétaire. Réduisez vos enveloppes ou retirez un projet PIP avant d'exécuter le budget.", "error");
+                return;
+            }
+
+            state.currentStep = stepNum;
+            document.querySelectorAll(".step-panel").forEach(el => el.classList.add("hidden"));
+            document.getElementById(`step-${stepNum}`).classList.remove("hidden");
+            
+            if (stepNum === 3) {
+                renderStep3();
+            } else if (stepNum === 4) {
+                renderStep4();
+            }
+
+            renderStepper();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        // =========================================================================
+        // 5. LOGIQUE CHAPITRE 1 : FONDAMENTAUX
+        // =========================================================================
+        function renderStep1Options() {
+            const countryGrid = document.getElementById("country-profiles-grid");
+            countryGrid.innerHTML = COUNTRY_PROFILES.map(c => {
+                const selected = c.id === state.countryId;
+                return `
+                    <div onclick="selectCountry('${c.id}')" class="cursor-pointer rounded-xl p-5 border-2 transition flex flex-col justify-between ${selected ? 'border-chap1 bg-blue-50/60 shadow-md' : 'border-slate-200 hover:border-blue-300 bg-white'}">
+                        <div>
+                            <div class="flex justify-between items-start mb-3">
+                                <div class="w-10 h-10 rounded-lg ${selected ? 'bg-chap1 text-white' : 'bg-slate-100 text-navy-900'} flex items-center justify-center text-lg">
+                                    <i class="fa-solid ${c.icon}"></i>
+                                </div>
+                                ${selected ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-chap1 text-white">Sélectionné</span>' : ''}
+                            </div>
+                            <h4 class="font-bold text-navy-900 text-base">${c.name}</h4>
+                            <div class="text-xs font-semibold text-blue-700 mb-3">${c.tag}</div>
+                            <p class="text-xs text-slate-600 mb-4">${c.socialExpectation}</p>
+                        </div>
+                        <div class="pt-3 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center text-xs">
+                            <div>
+                                <div class="text-slate-400 text-[10px]">PIB Initial</div>
+                                <div class="font-bold text-navy-900">${c.gdp.toLocaleString('fr-FR')} Mds</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[10px]">Pression Fiscale</div>
+                                <div class="font-bold text-emerald-700">${c.taxRatioBase}%</div>
+                            </div>
+                            <div>
+                                <div class="text-slate-400 text-[10px]">Dette / PIB</div>
+                                <div class="font-bold text-slate-800">${Math.round(c.debtStock / c.gdp * 100)}%</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            const govGrid = document.getElementById("governance-models-grid");
+            govGrid.innerHTML = GOVERNANCE_MODELS.map(g => {
+                const selected = g.id === state.govId;
+                return `
+                    <div onclick="selectGov('${g.id}')" class="cursor-pointer rounded-xl p-5 border-2 transition flex flex-col justify-between ${selected ? 'border-chap1 bg-blue-50/60 shadow-md' : 'border-slate-200 hover:border-blue-300 bg-white'}">
+                        <div>
+                            <div class="flex justify-between items-center mb-2">
+                                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${g.badgeColor}">${g.badge}</span>
+                                ${selected ? '<i class="fa-solid fa-circle-check text-chap1 text-lg"></i>' : ''}
+                            </div>
+                            <h4 class="font-bold text-navy-900 text-base mt-2 mb-2">${g.title}</h4>
+                            <p class="text-xs text-slate-600 leading-relaxed">${g.desc}</p>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
+        function selectCountry(id) {
+            state.countryId = id;
+            renderStep1Options();
+            updateMacroModel();
+            initDefaultAllocations();
+            showToast(`Profil économique activé : ${getSelectedCountry().name}`, "info");
+        }
+
+        function selectGov(id) {
+            state.govId = id;
+            renderStep1Options();
+            showToast(`Doctrine de gouvernance RPROG mise à jour.`, "info");
+        }
+
+        // =========================================================================
+        // 6. LOGIQUE CHAPITRE 2 : CADRAGE MACRO-BUDGÉTAIRE & TOFE
+        // =========================================================================
+        function updateMacroModel() {
+            const country = getSelectedCountry();
+            
+            // Récupération des curseurs
+            state.taxEffort = parseFloat(document.getElementById("slider-tax").value);
+            state.currentControl = parseFloat(document.getElementById("slider-current").value);
+            state.borrowing = parseFloat(document.getElementById("slider-borrowing").value);
+
+            // Mise à jour des labels des curseurs
+            document.getElementById("val-tax-effort").textContent = `${state.taxEffort >= 0 ? '+' : ''}${state.taxEffort.toFixed(2)}% PIB`;
+            document.getElementById("val-current-ctrl").textContent = state.currentControl === 0 ? "Équilibrée" : 
+                (state.currentControl > 0 ? `Économie (-${state.currentControl} Mds)` : `Hausse (+${Math.abs(state.currentControl)} Mds)`);
+            document.getElementById("val-borrowing").textContent = `${state.borrowing} Mds FCFA`;
+
+            // Calculs économiques Année N-1, N, N+1, N+2
+            // Une hausse fiscale trop forte freine légèrement la croissance à court terme
+            const taxGrowthDrag = state.taxEffort > 1.0 ? (state.taxEffort - 1.0) * 0.35 : 0;
+            const growthN = Math.max(1.5, +(country.growthBase - taxGrowthDrag).toFixed(1));
+            
+            const gdpN1_prev = Math.round(country.gdp / (1 + country.growthBase / 100));
+            const gdpN = country.gdp;
+            const gdpN1 = Math.round(gdpN * (1 + (growthN + 0.3) / 100));
+            const gdpN2 = Math.round(gdpN1 * (1 + (growthN + 0.5) / 100));
+
+            // Recettes totales (Fiscales + Non fiscales & Dons)
+            const taxRateN = country.taxRatioBase + state.taxEffort;
+            const taxRevN = Math.round(gdpN * (taxRateN / 100));
+            const totalRevN = taxRevN + country.nonTaxAndGrants;
+
+            const totalRevN_prev = Math.round(gdpN1_prev * (country.taxRatioBase / 100)) + country.nonTaxAndGrants;
+            const totalRevN1 = Math.round(gdpN1 * ((taxRateN + 0.3) / 100)) + country.nonTaxAndGrants;
+            const totalRevN2 = Math.round(gdpN2 * ((taxRateN + 0.6) / 100)) + country.nonTaxAndGrants;
+
+            // Dépenses obligatoires incompressibles (Masse salariale + fonctionnement minimal + intérêts dette)
+            const interestN = Math.round(country.debtStock * country.interestRate);
+            const rigidCurrentN = Math.max(400, country.rigidCurrentBase - state.currentControl);
+            const mandatoryExpN = rigidCurrentN + interestN;
+
+            // Dépenses totales en Année N = Recettes + Emprunt net mobilisé
+            // (On considère que l'emprunt net finance le déficit global)
+            const totalExpN = totalRevN + state.borrowing;
+            
+            // Espace Budgétaire Disponible = Dépenses Totales Autorisées - Dépenses Obligatoires Incompressibles
+            const fiscalSpaceN = Math.max(80, totalExpN - mandatoryExpN);
+
+            // Solde budgétaire global (Recettes & Dons - Dépenses Totales) = -state.borrowing
+            const balanceN = totalRevN - totalExpN;
+            const balanceRatioN = +((balanceN / gdpN) * 100).toFixed(2);
+
+            // Encours de la dette et Ratio Dette/PIB
+            const debtN = country.debtStock + state.borrowing;
+            const debtRatioN = +((debtN / gdpN) * 100).toFixed(1);
+
+            // Projections N+1 et N+2 (incluant impact récurrent PIP sélectionnés)
+            const pipRecurrent = getSelectedPipRecurrentCost();
+            const expN1 = Math.round(mandatoryExpN * 1.04 + fiscalSpaceN * 1.03 + pipRecurrent);
+            const balanceN1 = totalRevN1 - expN1;
+            const debtN1 = debtN + Math.max(0, -balanceN1);
+
+            const expN2 = Math.round(mandatoryExpN * 1.08 + fiscalSpaceN * 1.06 + pipRecurrent * 1.05);
+            const balanceN2 = totalRevN2 - expN2;
+            const debtN2 = debtN1 + Math.max(0, -balanceN2);
+
+            state.macro = {
+                gdpN, gdpN1, gdpN2, growthN,
+                totalRevN, taxRevN, taxRateN,
+                mandatoryExpN, rigidCurrentN, interestN,
+                totalExpN, fiscalSpaceN,
+                balanceN, balanceRatioN,
+                debtN, debtRatioN
+            };
+
+            // Mise à jour du tableau TOFE
+            const tbody = document.getElementById("tofe-table-body");
+            tbody.innerHTML = `
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-medium text-slate-700">PIB Nominal (Mds FCFA)</td>
+                    <td class="py-2.5 px-3 text-right text-slate-500">${gdpN1_prev.toLocaleString('fr-FR')}</td>
+                    <td class="py-2.5 px-3 text-right font-bold bg-teal-50/50 text-navy-900">${gdpN.toLocaleString('fr-FR')}</td>
+                    <td class="py-2.5 px-3 text-right text-slate-600">${gdpN1.toLocaleString('fr-FR')}</td>
+                    <td class="py-2.5 px-3 text-right text-slate-600">${gdpN2.toLocaleString('fr-FR')}</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-semibold text-emerald-800">1. Recettes Totales & Dons</td>
+                    <td class="py-2.5 px-3 text-right text-slate-600">${totalRevN_prev.toLocaleString('fr-FR')}</td>
+                    <td class="py-2.5 px-3 text-right font-bold bg-teal-50/50 text-emerald-700">${totalRevN.toLocaleString('fr-FR')} <span class="text-[11px] font-normal">(${(totalRevN/gdpN*100).toFixed(1)}%)</span></td>
+                    <td class="py-2.5 px-3 text-right text-slate-600">${totalRevN1.toLocaleString('fr-FR')}</td>
+                    <td class="py-2.5 px-3 text-right text-slate-600">${totalRevN2.toLocaleString('fr-FR')}</td>
+                </tr>
+                <tr class="hover:bg-slate-50 text-xs text-slate-500">
+                    <td class="py-1.5 px-3 pl-6">• Dont Recettes Fiscales (${taxRateN.toFixed(1)}% PIB)</td>
+                    <td class="py-1.5 px-3 text-right">${Math.round(gdpN1_prev * country.taxRatioBase / 100).toLocaleString('fr-FR')}</td>
+                    <td class="py-1.5 px-3 text-right bg-teal-50/50 font-medium text-slate-700">${taxRevN.toLocaleString('fr-FR')}</td>
+                    <td class="py-1.5 px-3 text-right">${Math.round(gdpN1 * (taxRateN + 0.3) / 100).toLocaleString('fr-FR')}</td>
+                    <td class="py-1.5 px-3 text-right">${Math.round(gdpN2 * (taxRateN + 0.6) / 100).toLocaleString('fr-FR')}</td>
+                </tr>
+                <tr class="hover:bg-slate-50">
+                    <td class="py-2.5 px-3 font-semibold text-slate-800">2. Dépenses Totales & Prêts Nets</td>
+                    <td class="py-2.5 px-3 text-right text-slate-600">${(totalRevN_prev + 240).toLocaleString('fr-FR')}</td>
+                    <td class="py-2.5 px-3 text-right font-bold bg-teal-50/50 text-navy-900">${totalExpN.toLocaleString('fr-FR')} <span class="text-[11px] font-normal">(${(totalExpN/gdpN*100).toFixed(1)}%)</span></td>
+                    <td class="py-2.5 px-3 text-right text-slate-600">${expN1.toLocaleString('fr-FR')}</td>
+                    <td class="py-2.5 px-3 text-right text-slate-600">${expN2.toLocaleString('fr-FR')}</td>
+                </tr>
+                <tr class="hover:bg-slate-50 text-xs text-slate-500">
+                    <td class="py-1.5 px-3 pl-6">• Dépenses incompressibles (Salaires, Dette, Fonct.)</td>
+                    <td class="py-1.5 px-3 text-right">${(mandatoryExpN - 40).toLocaleString('fr-FR')}</td>
+                    <td class="py-1.5 px-3 text-right bg-teal-50/50">${mandatoryExpN.toLocaleString('fr-FR')}</td>
+                    <td class="py-1.5 px-3 text-right">${Math.round(mandatoryExpN * 1.04).toLocaleString('fr-FR')}</td>
+                    <td class="py-1.5 px-3 text-right">${Math.round(mandatoryExpN * 1.08).toLocaleString('fr-FR')}</td>
+                </tr>
+                <tr class="bg-amber-50/70 font-bold text-amber-900">
+                    <td class="py-2 px-3 pl-6">• Espace Budgétaire Programmable (CDMT + PIP)</td>
+                    <td class="py-2 px-3 text-right text-slate-500">—</td>
+                    <td class="py-2 px-3 text-right text-amber-700">${fiscalSpaceN.toLocaleString('fr-FR')} Mds</td>
+                    <td class="py-2 px-3 text-right text-amber-800">${Math.round(fiscalSpaceN * 1.03).toLocaleString('fr-FR')}</td>
+                    <td class="py-2 px-3 text-right text-amber-800">${Math.round(fiscalSpaceN * 1.06).toLocaleString('fr-FR')}</td>
+                </tr>
+                <tr class="border-t-2 border-slate-300 font-bold ${balanceRatioN < -3.0 ? 'bg-red-50 text-red-700' : 'bg-emerald-50/60 text-emerald-800'}">
+                    <td class="py-2.5 px-3">3. Solde Budgétaire Global (Base Engagements)</td>
+                    <td class="py-2.5 px-3 text-right">-240 (-2.1%)</td>
+                    <td class="py-2.5 px-3 text-right">${balanceN.toLocaleString('fr-FR')} (${balanceRatioN}%)</td>
+                    <td class="py-2.5 px-3 text-right">${balanceN1.toLocaleString('fr-FR')} (${(balanceN1/gdpN1*100).toFixed(1)}%)</td>
+                    <td class="py-2.5 px-3 text-right">${balanceN2.toLocaleString('fr-FR')} (${(balanceN2/gdpN2*100).toFixed(1)}%)</td>
+                </tr>
+                <tr class="font-semibold ${debtRatioN > 70 ? 'text-red-700 bg-red-50/50' : 'text-slate-700'}">
+                    <td class="py-2.5 px-3">4. Encours de la Dette Publique (% PIB)</td>
+                    <td class="py-2.5 px-3 text-right">${(country.debtStock/gdpN1_prev*100).toFixed(1)}%</td>
+                    <td class="py-2.5 px-3 text-right bg-teal-50/50 font-bold">${debtRatioN}%</td>
+                    <td class="py-2.5 px-3 text-right">${(debtN1/gdpN1*100).toFixed(1)}%</td>
+                    <td class="py-2.5 px-3 text-right">${(debtN2/gdpN2*100).toFixed(1)}%</td>
+                </tr>
+            `;
+
+            // Mise à jour des jauges de convergence et alertes
+            updateConvergenceUI(balanceRatioN, debtRatioN, fiscalSpaceN);
+            updateStickyHUD();
+        }
+
+        function updateConvergenceUI(balanceRatioN, debtRatioN, fiscalSpaceN) {
+            document.getElementById("tofe-fiscal-space").textContent = `${fiscalSpaceN.toLocaleString('fr-FR')} Mds FCFA`;
+            document.getElementById("step2-footer-space").textContent = `${fiscalSpaceN.toLocaleString('fr-FR')} Mds FCFA`;
+
+            // Jauge Déficit (0% à -6%)
+            const defBar = document.getElementById("gauge-deficit-bar");
+            const defLabel = document.getElementById("gauge-deficit-label");
+            const defPct = Math.min(100, Math.max(0, (Math.abs(balanceRatioN) / 6.0) * 100));
+            defBar.style.width = `${defPct}%`;
+
+            if (balanceRatioN < -3.0) {
+                defBar.className = "h-full bg-red-600 transition-all duration-300";
+                defLabel.className = "text-red-600 font-extrabold";
+                defLabel.textContent = `${balanceRatioN}% (Hors critère > 3%)`;
+            } else {
+                defBar.className = "h-full bg-emerald-500 transition-all duration-300";
+                defLabel.className = "text-emerald-600 font-bold";
+                defLabel.textContent = `${balanceRatioN}% (Conforme ≤ 3%)`;
+            }
+
+            // Jauge Dette (0% à 100%)
+            const debtBar = document.getElementById("gauge-debt-bar");
+            const debtLabel = document.getElementById("gauge-debt-label");
+            debtBar.style.width = `${Math.min(100, debtRatioN)}%`;
+
+            if (debtRatioN > 70) {
+                debtBar.className = "h-full bg-red-600 transition-all duration-300";
+                debtLabel.className = "text-red-600 font-extrabold";
+                debtLabel.textContent = `${debtRatioN}% (Dépassement > 70%)`;
+            } else {
+                debtBar.className = "h-full bg-emerald-500 transition-all duration-300";
+                debtLabel.className = "text-emerald-600 font-bold";
+                debtLabel.textContent = `${debtRatioN}% (Conforme ≤ 70%)`;
+            }
+
+            // Boîte d'alertes pédagogiques
+            const alertsDiv = document.getElementById("convergence-alerts");
+            let alertsHtml = "";
+
+            if (balanceRatioN < -3.0) {
+                alertsHtml += `
+                    <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2">
+                        <i class="fa-solid fa-triangle-exclamation text-red-600 mt-0.5"></i>
+                        <div><strong>Alerte Surveillance Multilatérale :</strong> Votre déficit (${balanceRatioN}% du PIB) dépasse le plafond communautaire de 3,0%. La Commission UEMOA/CEMAC exigera un plan de consolidation budgétaire.</div>
+                    </div>
+                `;
+            }
+            if (debtRatioN > 70) {
+                alertsHtml += `
+                    <div class="p-3 rounded-xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-exclamation text-red-600 mt-0.5"></i>
+                        <div><strong>Risque de Surendettement :</strong> Votre ratio Dette/PIB (${debtRatioN}%) franchit le seuil critique de 70%. Les taux d'intérêt sur les marchés régionaux vont renchérir.</div>
+                    </div>
+                `;
+            }
+            if (balanceRatioN >= -3.0 && debtRatioN <= 70) {
+                alertsHtml += `
+                    <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 flex items-start gap-2">
+                        <i class="fa-solid fa-circle-check text-emerald-600 mt-0.5"></i>
+                        <div><strong>Cadrage Macro-Budgétaire Soutenable :</strong> Vos projections respectent les critères de convergence de premier rang. Vous pouvez passer à la programmation sectorielle.</div>
+                    </div>
+                `;
+            }
+            alertsDiv.innerHTML = alertsHtml;
+        }
+
+        // =========================================================================
+        // 7. LOGIQUE CHAPITRE 3 : PROGRAMMATION (CDMT & PIP)
+        // =========================================================================
+        function initDefaultAllocations() {
+            const space = state.macro.fiscalSpaceN || 400;
+            // Réserver environ 115 Mds pour les 2 projets PIP sélectionnés par défaut
+            const availableForPrograms = Math.max(120, space - 125);
+            SECTOR_PROGRAMS.forEach(p => {
+                state.allocations[p.id] = Math.round((availableForPrograms * p.defaultShare) / 5) * 5;
+            });
+        }
+
+        function autoBalanceBudget() {
+            const space = state.macro.fiscalSpaceN;
+            const pipCost = getSelectedPipCostN();
+            const remainingForPrograms = Math.max(40, space - pipCost);
+            
+            SECTOR_PROGRAMS.forEach(p => {
+                state.allocations[p.id] = Math.floor((remainingForPrograms * p.defaultShare) / 5) * 5;
+            });
+            renderStep3();
+            showToast("Les enveloppes des 4 programmes ont été ajustées automatiquement à l'espace budgétaire.", "success");
+        }
+
+        function getSelectedPipCostN() {
+            return PIP_PROJECTS.reduce((sum, proj) => state.pipSelection[proj.id] ? sum + proj.costN : sum, 0);
+        }
+
+        function getSelectedPipRecurrentCost() {
+            return PIP_PROJECTS.reduce((sum, proj) => state.pipSelection[proj.id] ? sum + proj.recurrentCost : sum, 0);
+        }
+
+        function renderStep3() {
+            const space = state.macro.fiscalSpaceN;
+            const maxSlider = Math.max(200, Math.round(space * 0.6));
+
+            // 1. Rendu des curseurs des 4 programmes ministériels
+            const progList = document.getElementById("programs-allocation-list");
+            progList.innerHTML = SECTOR_PROGRAMS.map(p => {
+                const val = state.allocations[p.id] || 0;
+                // Calcul de la cible de performance prévue (PAP)
+                let pipBonus = 0;
+                PIP_PROJECTS.forEach(proj => {
+                    if (state.pipSelection[proj.id] && proj.kpiBonus.program === p.id) {
+                        pipBonus += proj.kpiBonus.value;
+                    }
+                });
+                const targetKpi = Math.min(99.5, +(p.kpiBase + val * p.kpiTargetStep + pipBonus).toFixed(1));
+
+                return `
+                    <div class="p-4 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="flex items-center gap-2.5">
+                                <div class="w-8 h-8 rounded-lg text-white flex items-center justify-center text-sm shrink-0" style="background-color: ${p.hex}">
+                                    <i class="fa-solid ${p.icon}"></i>
+                                </div>
+                                <div>
+                                    <h4 class="font-bold text-sm text-navy-900">${p.name}</h4>
+                                    <div class="text-[11px] text-slate-500">${p.ministry}</div>
+                                </div>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-white border border-slate-300 font-extrabold text-sm text-navy-900 shrink-0">
+                                ${val} Mds
+                            </span>
+                        </div>
+                        
+                        <input type="range" min="10" max="${maxSlider}" step="5" value="${val}" 
+                               oninput="updateProgramAllocation('${p.id}', this.value)">
+                        
+                        <div class="flex justify-between items-center text-xs pt-1">
+                            <span class="text-slate-600">Indicateur PAP : <strong>${p.kpiName}</strong></span>
+                            <span class="font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded border border-emerald-200">
+                                Base ${p.kpiBase}% → Cible ${targetKpi}%
+                            </span>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            // 2. Rendu du portefeuille PIP
+            const pipList = document.getElementById("pip-projects-list");
+            pipList.innerHTML = PIP_PROJECTS.map(proj => {
+                const isSelected = !!state.pipSelection[proj.id];
+                return `
+                    <div onclick="togglePipProject('${proj.id}')" class="cursor-pointer p-4 rounded-xl border-2 transition ${isSelected ? 'border-purple-600 bg-purple-50/50 shadow-sm' : 'border-slate-200 bg-white hover:border-slate-300'}">
+                        <div class="flex justify-between items-start gap-3">
+                            <div class="flex items-start gap-3">
+                                <div class="mt-0.5">
+                                    <input type="checkbox" ${isSelected ? 'checked' : ''} class="w-4 h-4 accent-purple-600 rounded cursor-pointer" onclick="event.stopPropagation(); togglePipProject('${proj.id}')">
+                                </div>
+                                <div>
+                                    <div class="flex items-center gap-2 flex-wrap">
+                                        <span class="text-[10px] font-bold uppercase px-2 py-0.5 rounded bg-slate-200 text-slate-700">${proj.sector}</span>
+                                        <h4 class="font-bold text-sm text-navy-900">${proj.title}</h4>
+                                    </div>
+                                    <div class="flex flex-wrap gap-x-4 gap-y-1 mt-2 text-xs text-slate-600">
+                                        <span><i class="fa-solid fa-coins text-amber-600 mr-1"></i> Coût N : <strong>${proj.costN} Mds</strong></span>
+                                        <span><i class="fa-solid fa-repeat text-red-500 mr-1"></i> Récurrent N+1 : <strong>+${proj.recurrentCost} Mds/an</strong></span>
+                                        <span><i class="fa-solid fa-chart-line text-emerald-600 mr-1"></i> Croissance : <strong>+${proj.gdpBoost}%</strong></span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join("");
+
+            updateProgrammingTotals();
+        }
+
+        function updateProgramAllocation(progId, value) {
+            state.allocations[progId] = parseInt(value, 10);
+            renderStep3();
+        }
+
+        function togglePipProject(projId) {
+            state.pipSelection[projId] = !state.pipSelection[projId];
+            renderStep3();
+            updateMacroModel(); // Met à jour les charges récurrentes dans le TOFE N+1/N+2
+        }
+
+        function updateProgrammingTotals() {
+            const space = state.macro.fiscalSpaceN;
+            const progTotal = Object.values(state.allocations).reduce((a, b) => a + b, 0);
+            const pipTotal = getSelectedPipCostN();
+            const grandTotal = progTotal + pipTotal;
+            const remaining = space - grandTotal;
+
+            document.getElementById("prog-allocated").textContent = grandTotal.toLocaleString('fr-FR');
+            document.getElementById("prog-ceiling").textContent = space.toLocaleString('fr-FR');
+            
+            const remBadge = document.getElementById("prog-remaining-badge");
+            const warnText = document.getElementById("step3-warning");
+
+            if (remaining < 0) {
+                remBadge.className = "px-4 py-2 rounded-xl text-sm font-bold bg-red-100 text-red-800 border border-red-300";
+                remBadge.innerHTML = `<i class="fa-solid fa-triangle-exclamation mr-1"></i> Dépassement : ${Math.abs(remaining)} Mds FCFA`;
+                warnText.className = "text-xs font-bold text-red-600 text-center";
+                warnText.textContent = "Impossible de promulguer : le total CDMT + PIP dépasse l'espace budgétaire !";
+            } else {
+                remBadge.className = "px-4 py-2 rounded-xl text-sm font-bold bg-emerald-100 text-emerald-800 border border-emerald-300";
+                remBadge.innerHTML = `Réserve non affectée : <span id="prog-remaining">${remaining}</span> Mds FCFA`;
+                warnText.className = "text-xs font-semibold text-emerald-700 text-center";
+                warnText.textContent = "Programmation soutenable et conforme au cadrage macro-budgétaire.";
+            }
+
+            // Barre segmentée
+            const bar = document.getElementById("prog-allocation-bar");
+            const denom = Math.max(space, grandTotal);
+            const segs = [
+                { val: state.allocations.edu, color: "bg-blue-600" },
+                { val: state.allocations.health, color: "bg-emerald-600" },
+                { val: state.allocations.infra, color: "bg-amber-500" },
+                { val: state.allocations.agri, color: "bg-teal-600" },
+                { val: pipTotal, color: "bg-purple-600" }
+            ];
+            bar.innerHTML = segs.map(s => `<div class="${s.color} h-full transition-all duration-200" style="width: ${(s.val / denom) * 100}%"></div>`).join("");
+
+            updateStickyHUD();
+        }
+
+        function validateStep3Check(showMsg = true) {
+            const space = state.macro.fiscalSpaceN;
+            const grandTotal = Object.values(state.allocations).reduce((a, b) => a + b, 0) + getSelectedPipCostN();
+            if (grandTotal > space) {
+                if (showMsg) showToast(`Dépassement budgétaire de ${grandTotal - space} Mds FCFA. Ajustez vos enveloppes.`, "error");
+                return false;
+            }
+            return true;
+        }
+
+        function validateProgrammingAndStartExecution() {
+            if (!validateStep3Check(true)) return;
+            state.execDecisions = { shock1: null, shock2: null };
+            state.executionCompleted = false;
+            goToStep(4);
+            showToast("Loi de Finances de l'année N promulguée ! Début de l'exécution budgétaire.", "success");
+        }
+
+        // =========================================================================
+        // 8. LOGIQUE CHAPITRE 4 : EXÉCUTION, CHOCS & RAPPORT DE PERFORMANCE (RAP)
+        // =========================================================================
+        function renderStep4() {
+            const eventsContainer = document.getElementById("execution-events-container");
+            const rapContainer = document.getElementById("rap-report-container");
+
+            if (state.executionCompleted) {
+                eventsContainer.classList.add("hidden");
+                rapContainer.classList.remove("hidden");
+                renderRAPReport();
+                return;
+            }
+
+            eventsContainer.classList.remove("hidden");
+            rapContainer.classList.add("hidden");
+
+            const country = getSelectedCountry();
+
+            // Définition des 2 événements de gestion en cours d'année
+            const shock1Data = {
+                title: "Semestre 1 : Choc Externe & Tension sur les Intrants",
+                badge: "Incident d'Exécution #1",
+                desc: country.id === "sahel" 
+                    ? "Une sécheresse précoce et la hausse mondiale du prix des engrais menacent la campagne agricole. Le RPROG Agriculture demande 25 Mds FCFA supplémentaires en urgence."
+                    : "La flambée des coûts de l'énergie et des matériaux de construction renchérit les dépenses de fonctionnement des ministères sociaux de 25 Mds FCFA.",
+                options: [
+                    {
+                        id: "fongibilite_ok",
+                        label: "Autoriser la fongibilité asymétrique (Investissement → Fonctionnement)",
+                        detail: "Les RPROG redéploient 25 Mds de crédits d'équipement non engagés vers les achats de biens/intrants, sans toucher à la masse salariale. Respect strict des directives UEMOA/CEMAC.",
+                        tag: "Conforme au Budget-Programme",
+                        tagClass: "bg-emerald-100 text-emerald-800"
+                    },
+                    {
+                        id: "salary_transfer",
+                        label: "Redéployer des crédits d'investissement vers des primes salariales",
+                        detail: "Vous autorisez les ministères à convertir des crédits d'investissement en primes de personnel pour calmer la grogne sociale.",
+                        tag: "Violation de la fongibilité asymétrique !",
+                        tagClass: "bg-red-100 text-red-800"
+                    },
+                    {
+                        id: "freeze",
+                        label: "Opposer un refus strict et geler les crédits",
+                        detail: "Aucune modification budgétaire n'est accordée. Le déficit est protégé mais la performance opérationnelle sur le terrain va chuter.",
+                        tag: "Rigueur budgétaire pure",
+                        tagClass: "bg-blue-100 text-blue-800"
+                    }
+                ]
+            };
+
+            const shock2Data = {
+                title: "Semestre 2 : Moins-Value de Recettes Douanières (-45 Mds FCFA)",
+                badge: "Incident d'Exécution #2 • Régulation Budgétaire",
+                desc: "Au 3ème trimestre, le ralentissement du commerce régional entraîne un manque à gagner fiscal de 45 Mds FCFA par rapport aux prévisions du TOFE.",
+                options: [
+                    {
+                        id: "precaution_cut",
+                        label: "Activer le gel de crédits de précaution (Régulation budgétaire)",
+                        detail: "Vous annulez 45 Mds de crédits de fonctionnement non prioritaires et reportez les projets non démarrés pour préserver le critère de déficit de -3%.",
+                        tag: "Bonne pratique budgétaire",
+                        tagClass: "bg-emerald-100 text-emerald-800"
+                    },
+                    {
+                        id: "unfunded_spending",
+                        label: "Maintenir toutes les dépenses et creuser le déficit par découvert",
+                        detail: "Vous refusez toute régulation : le déficit budgétaire va déraper au-delà des prévisions de la Loi de Finances.",
+                        tag: "Risque de dérapage du TOFE",
+                        tagClass: "bg-amber-100 text-amber-800"
+                    }
+                ]
+            };
+
+            eventsContainer.innerHTML = `
+                <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                    <!-- Carte Choc 1 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border-2 ${state.execDecisions.shock1 ? 'border-emerald-400' : 'border-purple-300'} space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">${shock1Data.badge}</span>
+                            ${state.execDecisions.shock1 ? '<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>' : '<span class="text-xs font-semibold text-amber-600 animate-pulse">Décision requise</span>'}
+                        </div>
+                        <h3 class="text-lg font-bold text-navy-900">${shock1Data.title}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">${shock1Data.desc}</p>
+                        <div class="space-y-2.5 pt-2">
+                            ${shock1Data.options.map(opt => {
+                                const picked = state.execDecisions.shock1 === opt.id;
+                                return `
+                                    <div onclick="pickExecDecision('shock1', '${opt.id}')" class="cursor-pointer p-3.5 rounded-xl border-2 transition ${picked ? 'border-chap4 bg-purple-50/70 shadow-sm' : 'border-slate-200 hover:border-purple-300'}">
+                                        <div class="flex justify-between items-start gap-2 mb-1">
+                                            <span class="font-bold text-sm text-navy-900">${opt.label}</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 mb-2">${opt.detail}</p>
+                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${opt.tagClass}">${opt.tag}</span>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    </div>
+
+                    <!-- Carte Choc 2 -->
+                    <div class="bg-white rounded-2xl p-6 shadow-sm border-2 ${state.execDecisions.shock2 ? 'border-emerald-400' : 'border-purple-300'} space-y-4">
+                        <div class="flex justify-between items-center">
+                            <span class="px-3 py-1 rounded-full text-xs font-bold bg-purple-100 text-purple-800">${shock2Data.badge}</span>
+                            ${state.execDecisions.shock2 ? '<i class="fa-solid fa-circle-check text-emerald-600 text-xl"></i>' : '<span class="text-xs font-semibold text-amber-600 animate-pulse">Décision requise</span>'}
+                        </div>
+                        <h3 class="text-lg font-bold text-navy-900">${shock2Data.title}</h3>
+                        <p class="text-sm text-slate-600 leading-relaxed">${shock2Data.desc}</p>
+                        <div class="space-y-2.5 pt-2">
+                            ${shock2Data.options.map(opt => {
+                                const picked = state.execDecisions.shock2 === opt.id;
+                                return `
+                                    <div onclick="pickExecDecision('shock2', '${opt.id}')" class="cursor-pointer p-3.5 rounded-xl border-2 transition ${picked ? 'border-chap4 bg-purple-50/70 shadow-sm' : 'border-slate-200 hover:border-purple-300'}">
+                                        <div class="flex justify-between items-start gap-2 mb-1">
+                                            <span class="font-bold text-sm text-navy-900">${opt.label}</span>
+                                        </div>
+                                        <p class="text-xs text-slate-600 mb-2">${opt.detail}</p>
+                                        <span class="inline-block px-2 py-0.5 rounded text-[10px] font-bold ${opt.tagClass}">${opt.tag}</span>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bouton Clôture de l'exercice et Génération du RAP -->
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4 shadow-sm">
+                    <div class="text-sm text-slate-600">
+                        <i class="fa-solid fa-file-signature text-chap4 mr-2"></i>
+                        Une fois vos deux arbitrages de gestion validés, clôturez l'exercice comptable pour produire le <strong>Rapport Annuel de Performance (RAP)</strong>.
+                    </div>
+                    <button onclick="finalizeExercise()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-chap4 hover:bg-purple-700 text-white font-bold shadow-md transition flex items-center justify-center gap-2 shrink-0">
+                        <span>Clôturer l'Exercice & Générer le RAP</span>
+                        <i class="fa-solid fa-flag-checkered"></i>
+                    </button>
+                </div>
+            `;
+        }
+
+        function pickExecDecision(shockKey, optionId) {
+            state.execDecisions[shockKey] = optionId;
+            renderStep4();
+        }
+
+        function finalizeExercise() {
+            if (!state.execDecisions.shock1 || !state.execDecisions.shock2) {
+                showToast("Veuillez prendre une décision pour chacun des deux événements de gestion avant de clôturer l'exercice.", "error");
+                return;
+            }
+            state.executionCompleted = true;
+            renderStep4();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+        }
+
+        function renderRAPReport() {
+            const gov = getSelectedGov();
+            const m = state.macro;
+            const d1 = state.execDecisions.shock1;
+            const d2 = state.execDecisions.shock2;
+
+            // Calcul des réalisations budgétaires et indicateurs de performance
+            let execRate = 0.92 + gov.execBonus;
+            if (d1 === "freeze") execRate -= 0.06;
+            if (d2 === "precaution_cut") execRate -= 0.04;
+            execRate = Math.min(1.02, Math.max(0.72, execRate));
+
+            // Calcul du déficit réalisé (% PIB)
+            let realizedBalanceRatio = m.balanceRatioN;
+            if (d2 === "unfunded_spending") {
+                realizedBalanceRatio = +(realizedBalanceRatio - (45 / m.gdpN) * 100).toFixed(2);
+            } else {
+                // La régulation budgétaire compense la baisse de recettes
+                realizedBalanceRatio = +(realizedBalanceRatio - 0.05).toFixed(2);
+            }
+
+            // Calcul du score global du décideur (sur 100)
+            let score = 70;
+            const auditRemarks = [];
+
+            // Critère 1 : Respect convergence déficit
+            if (realizedBalanceRatio >= -3.0) {
+                score += 10;
+                auditRemarks.push({ type: "ok", text: `Critère de convergence du déficit respecté (${realizedBalanceRatio}% du PIB ≥ -3,0%).` });
+            } else {
+                score -= 15;
+                auditRemarks.push({ type: "err", text: `Dérapage du solde budgétaire (${realizedBalanceRatio}% du PIB) au-delà du plafond UEMOA/CEMAC de -3,0%.` });
+            }
+
+            // Critère 2 : Respect convergence dette
+            if (m.debtRatioN <= 70) {
+                score += 5;
+                auditRemarks.push({ type: "ok", text: `Trajectoire de dette publique soutenable (${m.debtRatioN}% du PIB ≤ plafond de 70%).` });
+            } else {
+                score -= 12;
+                auditRemarks.push({ type: "err", text: `Ratio d'endettement excessif (${m.debtRatioN}% du PIB > 70%), alerté par les partenaires techniques.` });
+            }
+
+            // Critère 3 : Respect de la fongibilité asymétrique
+            if (d1 === "fongibilite_ok") {
+                score += 10;
+                auditRemarks.push({ type: "ok", text: "Application exemplaire de la fongibilité asymétrique : redéploiement sans augmentation de la masse salariale." });
+            } else if (d1 === "salary_transfer") {
+                score -= 20;
+                auditRemarks.push({ type: "err", text: "IRREGULARITÉ RELEVÉE PAR LA COUR DES COMPTES : Violation de la règle de fongibilité asymétrique (abondement de crédits de personnel à partir de crédits d'investissement)." });
+            } else {
+                score += 2;
+                auditRemarks.push({ type: "warn", text: "Le gel strict des crédits au S1 a préservé l'équilibre financier mais pénalisé l'atteinte des cibles sectorielles." });
+            }
+
+            // Critère 4 : Régulation budgétaire
+            if (d2 === "precaution_cut") {
+                score += 8;
+                auditRemarks.push({ type: "ok", text: "Activation opportune de la régulation budgétaire face à la moins-value douanière du 3ème trimestre." });
+            } else {
+                score -= 8;
+                auditRemarks.push({ type: "warn", text: "Absence de régulation budgétaire face à la baisse des recettes douanières, dégradant le solde en fin d'exercice." });
+            }
+
+            score = Math.min(100, Math.max(15, score));
+
+            // Mention honorifique
+            let verdictTitle = "Gestion Budgétaire Satisfaisante";
+            let verdictColor = "text-emerald-700 bg-emerald-50 border-emerald-300";
+            if (score >= 85) {
+                verdictTitle = "Excellence en Gouvernance Financière (Quitus sans réserve)";
+                verdictColor = "text-emerald-800 bg-emerald-50 border-emerald-400";
+            } else if (score < 60) {
+                verdictTitle = "Gestion sous Surveillance Renforcée (Observations majeures)";
+                verdictColor = "text-red-800 bg-red-50 border-red-400";
+            }
+
+            // Lignes du RAP par Programme
+            const rapRows = SECTOR_PROGRAMS.map(p => {
+                const voted = state.allocations[p.id];
+                const executed = Math.round(voted * execRate);
+                
+                let pipBonus = 0;
+                PIP_PROJECTS.forEach(proj => {
+                    if (state.pipSelection[proj.id] && proj.kpiBonus.program === p.id) {
+                        pipBonus += proj.kpiBonus.value;
+                    }
+                });
+                const targetKpi = Math.min(99.5, +(p.kpiBase + voted * p.kpiTargetStep + pipBonus).toFixed(1));
+                
+                let perfFactor = execRate + (gov.perfBonus / 100);
+                if (d1 === "freeze") perfFactor -= 0.08;
+                const realizedKpi = Math.min(99.5, +(p.kpiBase + (targetKpi - p.kpiBase) * Math.min(1.05, Math.max(0.5, perfFactor))).toFixed(1));
+                const kpiAchieved = realizedKpi >= targetKpi - 0.8;
+
+                return `
+                    <tr class="hover:bg-slate-50">
+                        <td class="py-3 px-4 font-semibold text-navy-900">${p.name}</td>
+                        <td class="py-3 px-4 text-right font-medium">${voted} Mds</td>
+                        <td class="py-3 px-4 text-right font-bold text-slate-800">${executed} Mds <span class="text-xs font-normal text-slate-500">(${Math.round(executed/voted*100)}%)</span></td>
+                        <td class="py-3 px-4 text-xs text-slate-600">${p.kpiName}</td>
+                        <td class="py-3 px-4 text-right font-semibold">${targetKpi}%</td>
+                        <td class="py-3 px-4 text-right font-bold ${kpiAchieved ? 'text-emerald-700' : 'text-amber-600'}">
+                            ${realizedKpi}% ${kpiAchieved ? '<i class="fa-solid fa-check ml-1"></i>' : '<i class="fa-solid fa-arrow-trend-down ml-1"></i>'}
+                        </td>
+                    </tr>
+                `;
+            }).join("");
+
+            const rapContainer = document.getElementById("rap-report-container");
+            rapContainer.innerHTML = `
+                <!-- En-tête Loi de Règlement & Score -->
+                <div class="bg-white rounded-2xl p-6 sm:p-8 shadow-md border border-slate-200">
+                    <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-6 pb-6 border-b border-slate-200">
+                        <div>
+                            <div class="text-xs font-bold uppercase tracking-wider text-chap4 mb-1">Projet de Loi de Règlement • Clôture de l'Exercice N</div>
+                            <h3 class="font-serif text-2xl sm:text-3xl font-bold text-navy-900">Rapport Annuel de Performance (RAP)</h3>
+                            <div class="mt-3 inline-block px-4 py-1.5 rounded-xl border font-bold text-sm ${verdictColor}">
+                                Verdict de la Cour des Comptes : ${verdictTitle}
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-4 bg-navy-900 text-white px-6 py-4 rounded-2xl shadow">
+                            <div class="text-right">
+                                <div class="text-xs uppercase tracking-wider text-amber-400 font-bold">Score Décideur</div>
+                                <div class="text-3xl font-extrabold">${score} <span class="text-base font-normal text-slate-300">/ 100</span></div>
+                            </div>
+                            <div class="w-12 h-12 rounded-full bg-amber-500/20 border border-amber-400 flex items-center justify-center text-amber-400 text-xl">
+                                <i class="fa-solid fa-award"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tableau Comparatif Prévu vs Réalisé -->
+                    <div class="mt-6 overflow-x-auto">
+                        <h4 class="font-bold text-navy-900 mb-3">1. Exécution Budgétaire et Performance par Programme (PAP vs RAP)</h4>
+                        <table class="w-full text-sm text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-100 text-navy-900 border-b-2 border-slate-300">
+                                    <th class="py-2.5 px-4 font-bold">Programme Ministériel</th>
+                                    <th class="py-2.5 px-4 font-bold text-right">Crédits Votés</th>
+                                    <th class="py-2.5 px-4 font-bold text-right">Crédits Exécutés</th>
+                                    <th class="py-2.5 px-4 font-bold">Indicateur de Performance</th>
+                                    <th class="py-2.5 px-4 font-bold text-right">Cible (PAP)</th>
+                                    <th class="py-2.5 px-4 font-bold text-right">Réalisé (RAP)</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-200">
+                                ${rapRows}
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Observations de la Cour des Comptes et du Parlement -->
+                    <div class="mt-8 space-y-3">
+                        <h4 class="font-bold text-navy-900">2. Observations de la Cour des Comptes & Suivi des Critères de Convergence</h4>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                            ${auditRemarks.map(r => {
+                                const style = r.type === "ok" ? "bg-emerald-50 border-emerald-200 text-emerald-900" :
+                                              r.type === "err" ? "bg-red-50 border-red-200 text-red-900" :
+                                              "bg-amber-50 border-amber-200 text-amber-900";
+                                const icon = r.type === "ok" ? "fa-circle-check text-emerald-600" :
+                                             r.type === "err" ? "fa-circle-xmark text-red-600" :
+                                             "fa-triangle-exclamation text-amber-600";
+                                return `
+                                    <div class="p-3.5 rounded-xl border ${style} text-xs flex items-start gap-2.5 leading-relaxed">
+                                        <i class="fa-solid ${icon} text-base mt-0.5 shrink-0"></i>
+                                        <span>${r.text}</span>
+                                    </div>
+                                `;
+                            }).join("")}
+                        </div>
+                    </div>
+
+                    <!-- Bouclage sur le cycle suivant (N+1) -->
+                    <div class="mt-8 p-4 rounded-xl bg-purple-50 border border-purple-200 text-xs text-purple-950 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div>
+                            <strong>Bouclage budgétaire (Chapitre 4 → Chapitre 2 & 3) :</strong> Les résultats de ce RAP alimentent directement la préparation du prochain <em>DPBEP</em> et des <em>CDMT</em> de l'année N+1, notamment l'intégration des <strong>${getSelectedPipRecurrentCost()} Mds FCFA</strong> de charges récurrentes générées par vos nouveaux investissements PIP.
+                        </div>
+                        <div class="flex gap-3 shrink-0 no-print">
+                            <button onclick="window.print()" class="px-4 py-2.5 rounded-xl bg-white border border-slate-300 hover:bg-slate-100 text-navy-900 font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-print"></i>
+                                <span>Imprimer / PDF</span>
+                            </button>
+                            <button onclick="resetSimulation()" class="px-5 py-2.5 rounded-xl bg-navy-900 hover:bg-navy-800 text-white font-semibold transition flex items-center gap-2">
+                                <i class="fa-solid fa-rotate-right"></i>
+                                <span>Nouveau Mandat</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // =========================================================================
+        // 9. MISE À JOUR DU TABLEAU DE BORD PERMANENT (STICKY HUD)
+        // =========================================================================
+        function updateStickyHUD() {
+            const country = getSelectedCountry();
+            const m = state.macro;
+            if (!m || !m.gdpN) return;
+
+            document.getElementById("hud-country").textContent = country.name.split(" ").slice(0, 2).join(" ");
+            document.getElementById("hud-gdp").textContent = m.gdpN.toLocaleString('fr-FR');
+            document.getElementById("hud-rev").textContent = m.totalRevN.toLocaleString('fr-FR');
+            
+            const defEl = document.getElementById("hud-deficit");
+            defEl.textContent = `${m.balanceRatioN}%`;
+            defEl.className = `font-bold text-base ${m.balanceRatioN < -3.0 ? 'text-red-600' : 'text-emerald-600'}`;
+
+            const debtEl = document.getElementById("hud-debt");
+            debtEl.textContent = `${m.debtRatioN}%`;
+            debtEl.className = `font-bold text-base ${m.debtRatioN > 70 ? 'text-red-600' : 'text-slate-800'}`;
+
+            document.getElementById("hud-space").textContent = m.fiscalSpaceN.toLocaleString('fr-FR');
+
+            // Calcul indice impact social
+            const progSum = Object.values(state.allocations).reduce((a, b) => a + b, 0);
+            const pipSocial = PIP_PROJECTS.reduce((s, p) => state.pipSelection[p.id] ? s + p.socialGain : s, 0);
+            const socialScore = Math.min(98, Math.max(25, Math.round(35 + (progSum / 15) + pipSocial)));
+            
+            document.getElementById("hud-social").textContent = `${socialScore}/100`;
+            document.getElementById("hud-social-bar").style.width = `${socialScore}%`;
+        }
+
+        // =========================================================================
+        // 10. UTILITAIRES UI : MODALE LEXIQUE, TOASTS & RÉINITIALISATION
+        // =========================================================================
+        function renderGlossaryContent() {
+            const container = document.getElementById("glossary-content");
+            container.innerHTML = Object.entries(GLOSSARY).map(([key, item]) => `
+                <div class="pt-3 first:pt-0">
+                    <div class="flex items-center justify-between gap-2 mb-1">
+                        <span class="font-bold text-navy-900 text-sm">${item.title}</span>
+                        <span class="text-[11px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-600">${item.chapter}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 leading-relaxed">${item.definition}</p>
+                </div>
+            `).join("");
+        }
+
+        function openGlossaryModal() {
+            document.getElementById("glossary-modal").classList.remove("hidden");
+        }
+
+        function closeGlossaryModal() {
+            document.getElementById("glossary-modal").classList.add("hidden");
+        }
+
+        function showTerm(key) {
+            const item = GLOSSARY[key];
+            if (!item) return;
+            showToast(`<strong>${item.title} :</strong> ${item.definition}`, "glossary", 7000);
+        }
+
+        function showToast(message, type = "info", duration = 4000) {
+            const container = document.getElementById("toast-container");
+            const toast = document.createElement("div");
+            
+            const styles = {
+                info: "bg-navy-900 text-white border-slate-700",
+                success: "bg-emerald-800 text-white border-emerald-600",
+                error: "bg-red-800 text-white border-red-600",
+                glossary: "bg-amber-50 text-navy-900 border-amber-400 shadow-xl"
+            };
+            const icons = {
+                info: "fa-circle-info text-blue-400",
+                success: "fa-circle-check text-emerald-300",
+                error: "fa-triangle-exclamation text-amber-300",
+                glossary: "fa-book-open text-amber-600"
+            };
+
+            toast.className = `p-4 rounded-xl border shadow-lg text-xs leading-relaxed flex items-start gap-3 transition-all duration-300 ${styles[type] || styles.info}`;
+            toast.innerHTML = `
+                <i class="fa-solid ${icons[type] || icons.info} text-base mt-0.5 shrink-0"></i>
+                <div class="flex-grow">${message}</div>
+                <button onclick="this.parentElement.remove()" class="opacity-70 hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>
+            `;
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                if (toast.parentElement) {
+                    toast.style.opacity = "0";
+                    setTimeout(() => toast.remove(), 300);
+                }
+            }, duration);
+        }
+
+        function resetSimulation() {
+            state = {
+                currentStep: 1,
+                countryId: "coastal",
+                govId: "balanced",
+                taxEffort: 0.5,
+                currentControl: 0,
+                borrowing: 280,
+                macro: {},
+                allocations: { edu: 100, health: 80, infra: 90, agri: 65 },
+                pipSelection: {
+                    pip_solar: true,
+                    pip_hospitals: true,
+                    pip_highway: false,
+                    pip_irrigation: false,
+                    pip_lycees: false
+                },
+                execDecisions: { shock1: null, shock2: null },
+                executionCompleted: false
+            };
+
+            document.getElementById("slider-tax").value = 0.5;
+            document.getElementById("slider-current").value = 0;
+            document.getElementById("slider-borrowing").value = 280;
+
+            renderStep1Options();
+            updateMacroModel();
+            initDefaultAllocations();
+            goToStep(1);
+            showToast("Nouvelle session budgétaire initialisée.", "info");
+        }
+    </script>
 </body>
 </html>
